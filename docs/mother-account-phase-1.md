@@ -30,3 +30,26 @@ Run `supabase/migrations/202612040001_mother_profiles.sql` once in Supabase SQL 
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (secret)
 - `TARO22_PHONE_HMAC_SECRET` (secret; generate a long random value and keep it permanently)
+
+
+## Backend implementation status (preview only)
+
+The branch now contains Cloudflare Pages Functions:
+- `POST /api/signup`
+- `POST /api/login`
+- `GET /api/profile`
+- `POST /api/profile`
+- `PATCH /api/profile`
+- `POST /api/logout`
+
+The existing signup/login/profile screens call these endpoints. The account phone is placed in protected Auth `app_metadata`, not user-editable metadata. Mutating endpoints require a same-origin Origin header. Session tokens are held in an HttpOnly, Secure, SameSite=Lax cookie.
+
+## Known limitations before production
+
+- Phone ownership is not verified. A person can register a number they do not control; do not use this as proof of identity.
+- No SMS/phone-based password reset exists.
+- Recovery email is only stored as an unverified value. It is not a recovery channel until a real verification-and-reset flow is implemented.
+- Profile avatar upload is not yet persisted to Storage.
+- Rate limiting / bot protection is not yet configured. Add a Cloudflare Turnstile and a durable rate-limit store (for example, a Cloudflare KV binding) before public launch.
+- Test signup, duplicate phone, wrong password, login, profile creation, profile edits, logout, refresh-token renewal, and slug collision on a Cloudflare preview deployment before production.
+- Never run this branch against production data until preview testing is complete.
