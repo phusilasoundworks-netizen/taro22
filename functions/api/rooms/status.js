@@ -1,13 +1,13 @@
 import {json,sessionFor,currentUser,sb,originAllowed} from "../_lib/auth.js";
 
-export async function onRequestGet({request,env}){
+export async function onRequestPost({request,env}){
   if(!originAllowed(request))return json({error:"คำขอไม่ถูกต้อง"},403);
   const a=await sessionFor(request,env);
   if(a.error)return a.error;
   try{
     const u=await currentUser(a.c,a.s);
-    const url=new URL(request.url);
-    const code=String(url.searchParams.get("room_code")||"").trim();
+    const body=await request.json();
+    const code=String(body.room_code||"").trim();
     if(!/^\\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
     const rooms=await sb(a.c.url,a.c.service,"/rest/v1/rooms?select=id,room_code,status&room_code=eq."+encodeURIComponent(code)+"&mother_id=eq."+encodeURIComponent(u.id)+"&limit=1",{method:"GET",bearer:a.c.serviceJwt});
     const room=rooms?.[0];
