@@ -8,7 +8,7 @@ export async function onRequestPost({request,env}){
     const u=await currentUser(a.c,a.s);
     const body=await request.json();
     const code=String(body.room_code||"").trim();
-    if(!/^\\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
+    if(!/^\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
     const rooms=await sb(a.c.url,a.c.service,"/rest/v1/rooms?select=id,room_code,status&room_code=eq."+encodeURIComponent(code)+"&mother_id=eq."+encodeURIComponent(u.id)+"&limit=1",{method:"GET",bearer:a.c.serviceJwt});
     const room=rooms?.[0];
     if(!room)return json({error:"ไม่พบห้องนี้ หรือคุณไม่มีสิทธิ์ดูสถานะ"},404);
