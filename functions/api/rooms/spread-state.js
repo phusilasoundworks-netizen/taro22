@@ -98,7 +98,7 @@ export async function onRequestPost({request,env}){
       target.extras=[...(target.extras||[]),{card_id:id}];
       state.reserve_cards=state.reserve_cards.filter(x=>x!==id);
       state.target_position=null;
-      if(state.reserve_cards.length===0)state.phase="reading";
+      if(state.return_to_reading){state.phase="reading";state.return_to_reading=false;}else if(state.reserve_cards.length===0)state.phase="reading";
     }
     state.updated_at=new Date().toISOString();
     await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,explain_position:state.explain_position,return_to_reading:state.return_to_reading,updated_at:state.updated_at})});
