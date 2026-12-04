@@ -61,6 +61,9 @@ export async function onRequestPost({request,env}){
         if(state.phase!=="placing" || state.return_to_reading)throw Error("ตอนนี้ไม่สามารถเลือกตำแหน่งในช่วงนี้ได้");
         const pos=Number(body.position);if(!Number.isInteger(pos)||pos<1||pos>10)throw Error("ตำแหน่งไพ่ไม่ถูกต้อง");
         state.target_position=pos;
+      }else if(body.action==="start-reading"){
+        if(state.phase!=="placing" || state.target_position || state.return_to_reading)throw Error("ยังจัดวางไพ่ไม่เสร็จ");
+        state.phase="reading";
       }else if(body.action==="add-extra"){
         if(state.phase!=="reading")throw Error("ต้องอยู่ในช่วงอธิบายไพ่ก่อนจึงจะจับไพ่เพิ่มได้");
         if(!state.reserve_cards.length)throw Error("ไม่มีไพ่สำรองเหลือแล้ว");
