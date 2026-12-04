@@ -4,7 +4,7 @@
 create table if not exists public.mother_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   phone_e164 text not null unique
-    check (phone_e164 ~ '^\\+66[0-9]{9}$'),
+    check (phone_e164 ~ '^[+]66[0-9]{9}$'),
   display_name text not null
     check (char_length(btrim(display_name)) between 1 and 60),
   slug text not null unique
