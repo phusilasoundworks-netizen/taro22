@@ -107,16 +107,33 @@ function selectShuffleHand(hand){
  const status=document.getElementById('handChoiceStatus');
  status.textContent=hand==='left'?'คุณเลือกสับไพ่ด้วยมือซ้าย · FULL RITUAL':'คุณเลือกสับไพ่ด้วยมือขวา · RIFFLE CASCADE';
 }
+function sendShuffleCommand(){
+ const frame=document.getElementById("shuffleFrame");
+ if(!frame||!frame.contentWindow)return;
+ const mode=selectedShuffleHand==="left"?"ritual":"riffle";
+ frame.contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);
+ document.getElementById("shuffleStatus").textContent="กำลังสับไพ่...";
+}
 function startCustomerShuffle(){
  if(!selectedShuffleHand)return;
- const frame=document.getElementById("shuffleFrame");
  document.getElementById("shuffleExperience").style.display="block";
  document.getElementById("startShuffleBtn").disabled=true;
  document.getElementById("shuffleStatus").textContent="กำลังเตรียมสำรับไพ่...";
- const mode=selectedShuffleHand==="left"?"ritual":"riffle";
- if(shuffleFrameReady)frame.contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);
- else{shuffleStartPending=true;document.getElementById("shuffleStatus").textContent="กำลังโหลดประสบการณ์สับไพ่ กรุณารอสักครู่...";}
+ const frame=document.getElementById("shuffleFrame");
+ if(shuffleFrameReady)sendShuffleCommand();
+ else{
+  shuffleStartPending=true;
+  document.getElementById("shuffleStatus").textContent="กำลังเปิดสำรับไพ่...";
+  if(frame.dataset.loaded==="true"){shuffleFrameReady=true;shuffleStartPending=false;sendShuffleCommand();}
+ }
 }
+function onShuffleFrameLoad(){
+ const frame=document.getElementById("shuffleFrame");
+ frame.dataset.loaded="true";
+ shuffleFrameReady=true;
+ if(shuffleStartPending){shuffleStartPending=false;sendShuffleCommand();}
+}
+document.getElementById("shuffleFrame").addEventListener("load",onShuffleFrameLoad);
 window.addEventListener("message",e=>{
  if(e.origin!==window.location.origin||!e.data||!String(e.data.type||"").startsWith("taro22-"))return;
  if(e.data.type==="taro22-shuffle-ready"){shuffleFrameReady=true;if(shuffleStartPending){shuffleStartPending=false;const mode=selectedShuffleHand==="left"?"ritual":"riffle";document.getElementById("shuffleFrame").contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);}}
