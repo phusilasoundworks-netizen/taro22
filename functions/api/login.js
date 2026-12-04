@@ -1,0 +1,2 @@
+import {json,cookie,normalizePhone,internalEmail,config,sb,encodeSession} from "./_lib/auth.js";
+export async function onRequestPost({request,env}){try{const c=config(env),b=await request.json(),phone=normalizePhone(b.phone),email=await internalEmail(phone,c.hmac),password=String(b.password||"");const s=await sb(c.url,c.anon,"/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});return json({ok:true},200,{"Set-Cookie":cookie(encodeSession(s))})}catch{return json({error:"เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง"},401)}}
