@@ -46,7 +46,7 @@ export async function onRequestPost({request,env}){
       },200,a.set?{"Set-Cookie":a.set}:{});
     }
 
-    if(body.action!=="save"&&body.action!=="begin")return json({error:"ไม่รู้จักคำสั่งนี้"},400);
+    if(body.action!=="save"&&body.action!=="begin"&&body.action!=="confirm")return json({error:"ไม่รู้จักคำสั่งนี้"},400);
     const memberId=String(body.member_id||"");
     if(!/^[0-9a-f-]{36}$/i.test(memberId))return json({error:"ไม่พบข้อมูลผู้เข้าร่วมห้อง"},401);
     const members=await sb(c.url,c.service,
@@ -54,6 +54,13 @@ export async function onRequestPost({request,env}){
       {method:"GET",bearer:c.serviceJwt});
     if(!members?.length)return json({error:"ไม่มีสิทธิ์ส่งผลการเลือกในห้องนี้"},403);
     if(room.status==="completed")return json({error:"ห้องนี้ปิดการใช้งานแล้ว"},409);
+
+    if(body.action==="confirm"){
+      const saved=await getSelections(c,room.id);
+      if(!saved||saved.length!==10)return json({error:"กรุณาเลือกไพ่ให้ครบ 10 ใบก่อนยืนยัน"},409);
+      await broadcast(c,"room:"+room.id,"selection:confirmed",{room_code:code,total:10,confirmed_at:new Date().toISOString()});
+      return json({ok:true,confirmed:true,room_id:room.id});
+    }
 
     if(body.action==="begin"){
       await sb(c.url,c.service,"/rest/v1/rooms?id=eq."+encodeURIComponent(room.id),{
