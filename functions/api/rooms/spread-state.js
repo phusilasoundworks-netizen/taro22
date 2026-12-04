@@ -58,7 +58,7 @@ export async function onRequestPost({request,env}){
     if(body.action==="status")return json({room_id:room.id,room_code:code,role:auth.role,state:publicState(state),supabase_url:c.url,supabase_anon_key:c.anon},200,auth.headers||{});
     if(auth.role==="mother"){
       if(body.action==="target"){
-        if(state.phase!=="placing" || state.return_to_reading)throw Error("ตอนนี้ไม่สามารถเลือกตำแหน่งในช่วงนี้ได้");
+        if(state.phase!=="placing" || state.return_to_reading)throw Error("ตอนนี้ไม่สามารถเลือกตำแหน่งในช่วงนี้ได้");\n        if(state.reserve_cards.length<=2)throw Error("เหลือไพ่สำรอง 2 ใบสุดท้ายแล้ว เริ่มอ่านไพ่ได้เลย");
         const pos=Number(body.position);if(!Number.isInteger(pos)||pos<1||pos>10)throw Error("ตำแหน่งไพ่ไม่ถูกต้อง");
         state.target_position=pos;
       }else if(body.action==="start-reading"){
@@ -87,7 +87,7 @@ export async function onRequestPost({request,env}){
         const motherProfile=mothers?.[0]||null;
         const completedAt=new Date().toISOString();
         const record={
-          room_id:room.id,room_code:room.room_code,reference_code:"T22-"+room.room_code+"-"+completedAt.slice(0,10).replace(/-/g,""),mother_id:room.mother_id,
+          room_id:room.id,room_code:room.room_code,reference_code:"T22-"+room.room_code+"-"+completedAt.slice(0,10).replace(/-/g,"")+"-"+room.id.slice(-6).toUpperCase(),mother_id:room.mother_id,
           mother_name:motherProfile?.display_name||null,mother_phone_e164:motherProfile?.phone_e164||null,
           customer_name:customer?.display_name||null,customer_phone_e164:customer?.phone_e164||null,
           main_cards:state.main_cards,reserve_cards_remaining:state.reserve_cards,
@@ -131,7 +131,7 @@ export async function onRequestPost({request,env}){
       if(state.return_to_reading){state.phase="reading";state.return_to_reading=false;}else if(state.reserve_cards.length===0)state.phase="reading";
     }
     state.updated_at=new Date().toISOString();
-    await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,explain_position:state.explain_position,return_to_reading:state.return_to_reading,completed_at:state.completed_at||null,updated_at:state.updated_at})});
+    await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,explain_position:state.explain_position,return_to_reading:state.return_to_reading,completed_at:state.completed_at||null,reference_code:state.reference_code||null,updated_at:state.updated_at})});
     await broadcast(c,room.id,"spread:update",{updated_at:state.updated_at,actor:auth.role});
     return json({ok:true,state:publicState(state)},200,auth.headers||{});
   }catch(e){return json({error:e.message||"อัปเดตหน้าไพ่ไม่สำเร็จ"},400)}
