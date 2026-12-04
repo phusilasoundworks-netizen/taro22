@@ -6,6 +6,7 @@ create table if not exists public.tarot_readings (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null unique references public.rooms(id) on delete restrict,
   room_code text not null,
+  reference_code text not null unique,
   mother_id uuid not null references public.mother_profiles(user_id) on delete restrict,
   mother_name text,
   mother_phone_e164 text,
