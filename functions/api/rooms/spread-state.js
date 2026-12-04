@@ -50,7 +50,7 @@ export async function onRequestPost({request,env}){
   if(!originAllowed(request))return json({error:"คำขอไม่ถูกต้อง"},403);
   try{
     const body=await request.json(),code=String(body.room_code||"").trim();
-    if(!/^\\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
+    if(!/^\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
     const c=config(env),room=await roomByCode(c,code);
     if(!room)return json({error:"ไม่พบห้องนี้"},404);
     const auth=await authorize(request,env,c,room,body);if(auth.error)return auth.error;
