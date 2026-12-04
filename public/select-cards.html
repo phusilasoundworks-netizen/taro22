@@ -29,7 +29,26 @@ function sync(){if(!room||!member)return;const copy=selected.slice();queue=queue
 async function poll(){try{const d=await call({action:'status',room_code:room}),list=(d.selections||[]).sort((a,b)=>a.position-b.position).map(x=>Number(x.card_id)),sig=list.join(',');if(sig!==signature){signature=sig;selected=list;paint();}toast.textContent=d.updated_at?'อัปเดตล่าสุด '+new Date(d.updated_at).toLocaleTimeString('th-TH'):'กำลังรอลูกค้าเลือกไพ่';}catch(e){toast.textContent=e.message;}}
 confirmBtn.onclick=async()=>{if(selected.length!==10)return;confirmBtn.disabled=true;try{await queue;if(syncError)throw syncError;window.TARO22_SELECTION_RESULT={timestamp:new Date().toISOString(),totalSelected:10,selections:selected.map((cardId,n)=>({selectionOrder:n+1,tablePosition:cardId+1,cardId,cardName:NAMES[cardId]}))};window.dispatchEvent(new CustomEvent('taro22:confirm',{detail:window.TARO22_SELECTION_RESULT}));hint.textContent='ยืนยันการเลือกครบ 10 ใบแล้ว';toast.textContent='ยืนยันการเลือกแล้ว · แม่หมอเห็นรายการนี้ได้จากหน้าจอของแม่หมอ';}catch(e){toast.textContent=e.message;confirmBtn.disabled=false;}};
 clearBtn.onclick=()=>{if(host)return;selected=[];paint();sync();};
-if(host){page.classList.add('observer-mode');document.getElementById('heading').textContent='กำลังติดตามการเลือกไพ่';document.getElementById('subheading').textContent='รายการจะแสดงตามลำดับที่ลูกค้ากดเลือก';poll();setInterval(poll,1200);}else if(!room||!member){toast.textContent='ไม่พบข้อมูลห้องลูกค้า กรุณาเข้าห้องผ่านลิงก์จากแม่หมอ';confirmBtn.disabled=true;clearBtn.disabled=true;}
+async function connectRealtime(){
+ try{
+  const r=await fetch('/api/rooms/selection-state',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',room_code:room}),cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'โหลดสถานะห้องไม่สำเร็จ');
+  const list=(d.selections||[]).sort((a,b)=>a.position-b.position).map(x=>Number(x.card_id));
+  signature=list.join(',');selected=list;paint();
+  const load=()=>new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';x.onload=resolve;x.onerror=reject;document.head.appendChild(x);});
+  await load();
+  const supabase=window.supabase.createClient(d.supabase_url,d.supabase_anon_key);
+  const channel=supabase.channel('room:'+d.room_id,{config:{broadcast:{self:false}}});
+  channel.on('broadcast',{event:'selection:update'},({payload})=>{
+   const next=(payload.selections||[]).sort((a,b)=>a.selectionOrder-b.selectionOrder).map(x=>Number(x.cardId));
+   const sig=next.join(',');if(sig!==signature){signature=sig;selected=next;paint();}
+   toast.textContent='อัปเดตแบบเรียลไทม์';
+  });
+  channel.on('broadcast',{event:'selection:begin'},()=>{toast.textContent='ลูกค้าเริ่มเลือกไพ่แล้ว';});
+  await channel.subscribe();toast.textContent='เชื่อมต่อแม่หมอแบบเรียลไทม์แล้ว';
+ }catch(e){toast.textContent='เชื่อมต่อ Realtime ไม่สำเร็จ · '+e.message;console.error(e);}
+}
+if(host){page.classList.add('observer-mode');document.getElementById('heading').textContent='กำลังติดตามการเลือกไพ่';document.getElementById('subheading').textContent='รายการจะแสดงตามลำดับที่ลูกค้ากดเลือก';connectRealtime();}else if(!room||!member){toast.textContent='ไม่พบข้อมูลห้องลูกค้า กรุณาเข้าห้องผ่านลิงก์จากแม่หมอ';confirmBtn.disabled=true;clearBtn.disabled=true;}
 make();paint();window.addEventListener('resize',()=>{points=[];arrange();place();});
 })();
 </script></body></html>
