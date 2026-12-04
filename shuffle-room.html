@@ -26,5 +26,21 @@ window.addEventListener('message',async e=>{
   catch(err){document.title='TARO22 · '+err.message;}
  }
 });
-if(host){pollHost();pollSelectionStage();setInterval(pollHost,900);setInterval(pollSelectionStage,1200);}
+async function startRealtime(){
+ if(!host||!room)return;
+ try{
+  const d=await postState({action:'status',room_code:room});
+  const load=()=>new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';x.onload=resolve;x.onerror=reject;document.head.appendChild(x);});
+  await load();
+  const supabase=window.supabase.createClient(d.supabase_url,d.supabase_anon_key);
+  const channel=supabase.channel('room:'+d.id,{config:{broadcast:{self:false}}});
+  channel.on('broadcast',{event:'shuffle:start'},({payload})=>{
+   frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:payload.shuffle_mode==='riffle'?'riffle':'ritual',count:payload.shuffle_count||0},location.origin);
+  });
+  channel.on('broadcast',{event:'selection:begin'},()=>location.replace('/select-cards.html?room='+encodeURIComponent(room)+'&host=1'));
+  await channel.subscribe();
+  if(d.shuffle_started_at){lastStartedAt=d.shuffle_started_at;frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:d.shuffle_mode==='riffle'?'riffle':'ritual',count:d.shuffle_count||0},location.origin);}
+ }catch(e){document.title='TARO22 · เชื่อมต่อ Realtime ไม่สำเร็จ';console.error(e);}
+}
+if(host)startRealtime();
 </script></body></html>
