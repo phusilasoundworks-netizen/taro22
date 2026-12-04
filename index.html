@@ -123,7 +123,7 @@ window.addEventListener("message",e=>{
  if(e.data.type==="taro22-shuffle-started")document.getElementById("shuffleStatus").textContent="ลูกค้ากำลังสับไพ่...";
  if(e.data.type==="taro22-shuffle-complete"){document.getElementById("shuffleStatus").textContent="สับไพ่เสร็จแล้ว พร้อมไปยังขั้นตอนเลือกไพ่";document.getElementById("startShuffleBtn").disabled=false;document.getElementById("startShuffleBtn").textContent="สับไพ่อีกครั้ง";}
 });
-async function createReadingRoom(){
+async async function createReadingRoom(){
  const btn=document.querySelector('#dashboard .work-card button');
  if(btn){btn.disabled=true;btn.textContent='กำลังสร้างห้อง...'}
  try{
@@ -165,8 +165,8 @@ document.getElementById('customerRoomCode').addEventListener('input',e=>{
 });
 document.getElementById('customerJoinForm').addEventListener('submit',async e=>{
  e.preventDefault();const err=document.getElementById('customerJoinError');const btn=e.submitter;
- activeRoomCode=extractRoomCodeFromUrl()||document.getElementById('customerRoomCode').value.replace(/\\D/g,'').slice(0,4);document.getElementById('customerRoomCode').value=activeRoomCode;const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim();
- if(!/^\\d{4}$/.test(activeRoomCode)){err.textContent='กรุณากรอกรหัสห้อง 4 หลัก';return;}if(name.length<1){err.textContent='กรุณากรอกชื่อ';return;}
+ activeRoomCode=extractRoomCodeFromUrl()||document.getElementById('customerRoomCode').value.replace(/\D/g,'').slice(0,4);document.getElementById('customerRoomCode').value=activeRoomCode;const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim();
+ if(!/^\d{4}$/.test(activeRoomCode)){err.textContent='กรุณากรอกรหัสห้อง 4 หลัก';return;}if(name.length<1){err.textContent='กรุณากรอกชื่อ';return;}
  if(!/^0[0-9]{9}$/.test(phone.replace(/[-\s]/g,''))){err.textContent='กรุณากรอกเบอร์มือถือ 10 หลัก';return;}
  btn.disabled=true;err.textContent='กำลังเข้าร่วมห้อง...';
  try{const r=await fetch('/api/rooms/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:activeRoomCode,display_name:name,phone})});const d=await r.json();if(!r.ok)throw Error(d.error||'เข้าร่วมห้องไม่สำเร็จ');sessionStorage.setItem('taro22_member_id',d.member.id);sessionStorage.setItem('taro22_member_name',name);history.replaceState({},'', '/?room='+encodeURIComponent(activeRoomCode)+'&joined=1');showView('room');document.getElementById('gameWaiting').classList.add('hidden');document.getElementById('gameControls').classList.remove('hidden');}
