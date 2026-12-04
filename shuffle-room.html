@@ -39,7 +39,8 @@ async function startRealtime(){
   });
   channel.on('broadcast',{event:'selection:begin'},()=>location.replace('/select-cards.html?room='+encodeURIComponent(room)+'&host=1'));
   await channel.subscribe();
-  if(d.shuffle_started_at){lastStartedAt=d.shuffle_started_at;frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:d.shuffle_mode==='riffle'?'riffle':'ritual',count:d.shuffle_count||0},location.origin);}
+  const latest=await postState({action:'status',room_code:room});
+  if(latest.shuffle_started_at&&latest.shuffle_started_at!==lastStartedAt){lastStartedAt=latest.shuffle_started_at;frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:latest.shuffle_mode==='riffle'?'riffle':'ritual',count:latest.shuffle_count||0},location.origin);}
  }catch(e){document.title='TARO22 · เชื่อมต่อ Realtime ไม่สำเร็จ';console.error(e);}
 }
 if(host)startRealtime();
