@@ -415,11 +415,20 @@
           <path d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"/>
         </svg>
         <span id="shuffleBtnText" class="font-cinzel font-bold text-sm sm:text-base tracking-[0.26em] gold-gradient-text uppercase">
-          Shuffle
+          สับไพ่
         </span>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#ffe885] transition-transform duration-500 group-hover:-rotate-90" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"/>
         </svg>
+      </button>
+
+      <button
+        id="readyForCardsBtn"
+        type="button"
+        class="rounded-full px-10 sm:px-14 py-3 flex items-center justify-center gap-3 border border-[#d4af37]/70 bg-[#102b20]/90 text-[#ffe9a6] font-semibold tracking-wide shadow-lg hover:bg-[#173c2c] transition"
+        hidden
+      >
+        ✧ พร้อมเลือกไพ่ ✧
       </button>
     </footer>
   </div>
@@ -453,12 +462,16 @@
       const iconSoundOn = document.getElementById('iconSoundOn');
       const iconSoundOff = document.getElementById('iconSoundOff');
       const modeButtons = document.querySelectorAll('.mode-btn');
+      const readyForCardsBtn = document.getElementById('readyForCardsBtn');
+      let shuffleCompleted = false;
+      if (readyForCardsBtn) readyForCardsBtn.hidden = true;
       const roomParams = new URLSearchParams(window.location.search);
       const roomCode = roomParams.get('room') || '';
       const spectatorMode = roomParams.get('host') === '1';
       if (spectatorMode) {
         document.querySelector('.mode-pill').style.display = 'none';
         shuffleBtn.style.display = 'none';
+        if (readyForCardsBtn) readyForCardsBtn.style.display = 'none';
         stageViewport.style.pointerEvents = 'none';
         statusLabel.textContent = 'กำลังรอลูกค้าเริ่มสับไพ่';
       }
@@ -1209,6 +1222,8 @@
         shuffleBtnText.textContent = 'สับไพ่อีกครั้ง';
         shuffleBtn.disabled = false;
         isShuffling = false;
+        shuffleCompleted = true;
+        if (!spectatorMode && readyForCardsBtn) readyForCardsBtn.hidden = false;
         window.parent.postMessage({ type: 'taro22-shuffle-complete' }, window.location.origin);
       }
 
@@ -1462,6 +1477,15 @@
       /* =========================================================================
          7. INTERACTIVE CONTROLS & POINTER PARALLAX EVENTS
       ========================================================================= */
+      if (readyForCardsBtn) {
+        readyForCardsBtn.addEventListener('click', () => {
+          if (!shuffleCompleted || spectatorMode) return;
+          readyForCardsBtn.disabled = true;
+          readyForCardsBtn.textContent = 'พร้อมเข้าสู่ขั้นตอนเลือกไพ่แล้ว';
+          window.parent.postMessage({ type: 'taro22-ready-for-cards', room_code: roomCode }, window.location.origin);
+        });
+      }
+
       function startFromGameControl() {
         if (spectatorMode || isShuffling) return;
         window.parent.postMessage({ type: 'taro22-user-shuffle-request', room_code: roomCode, mode: shuffleMode }, window.location.origin);
