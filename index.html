@@ -133,17 +133,39 @@ async function createReadingRoom(){
   window.location.href=window.location.origin+'/?room='+encodeURIComponent(code)+'&host=1';
  }catch(e){if(btn){btn.disabled=false;btn.textContent='＋ สร้างห้องดูไพ่ยิปซี 22 ใบ'}alert(e.message||'สร้างห้องไม่สำเร็จ กรุณาลองอีกครั้ง')}
 }
-function openRoomFromLink(){
- const params=new URLSearchParams(window.location.search);const code=params.get('room');
- if(!code)return false;
- activeRoomCode=code.trim();document.getElementById('roomCodeDisplay').textContent='ROOM '+activeRoomCode;document.getElementById('customerRoomCode').value=activeRoomCode;document.getElementById('customerRoomCodeField').style.display='none';
- const isHost=params.get('host')==='1';
- if(isHost){showView('room');document.getElementById('gameControls').classList.add('hidden');document.getElementById('gameWaiting').classList.remove('hidden');document.getElementById('gameWaiting').textContent='คุณคือแม่หมอ · กำลังรอลูกค้าเข้าร่วม';return true;}
- showView('customer');document.getElementById('customerJoinError').textContent='';return true;
+function extractRoomCodeFromUrl(){
+ const params=new URLSearchParams(window.location.search);
+ const candidates=[params.get('room'),params.get('code'),window.location.pathname.match(/(?:room|join)\\/(\\d{4})(?:\\/|$)/)?.[1],window.location.hash.match(/(?:room|code)=?(\\d{4})/)?.[1]];
+ for(const raw of candidates){if(!raw)continue;const digits=String(raw).match(/\\d{4}/)?.[0];if(digits)return digits;}
+ return '';
 }
+function openRoomFromLink(){
+ const code=extractRoomCodeFromUrl();
+ if(!code)return false;
+ activeRoomCode=code;
+ const codeInput=document.getElementById('customerRoomCode');
+ codeInput.value=code;
+ document.getElementById('roomCodeDisplay').textContent='ROOM '+code;
+ document.getElementById('customerRoomCodeField').style.display='none';
+ const isHost=new URLSearchParams(window.location.search).get('host')==='1';
+ if(isHost){
+  showView('room');
+  document.getElementById('gameControls').classList.add('hidden');
+  document.getElementById('gameWaiting').classList.remove('hidden');
+  document.getElementById('gameWaiting').textContent='คุณคือแม่หมอ · กำลังรอลูกค้าเข้าร่วม';
+  return true;
+ }
+ showView('customer');
+ document.getElementById('customerJoinError').textContent='';
+ return true;
+}
+document.getElementById('customerRoomCode').addEventListener('input',e=>{
+ const code=e.target.value.replace(/\\D/g,'').slice(0,4);
+ e.target.value=code;activeRoomCode=code;
+});
 document.getElementById('customerJoinForm').addEventListener('submit',async e=>{
  e.preventDefault();const err=document.getElementById('customerJoinError');const btn=e.submitter;
- activeRoomCode=activeRoomCode||document.getElementById('customerRoomCode').value.trim();const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim();
+ activeRoomCode=extractRoomCodeFromUrl()||document.getElementById('customerRoomCode').value.replace(/\\D/g,'').slice(0,4);document.getElementById('customerRoomCode').value=activeRoomCode;const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim();
  if(!/^\\d{4}$/.test(activeRoomCode)){err.textContent='กรุณากรอกรหัสห้อง 4 หลัก';return;}if(name.length<1){err.textContent='กรุณากรอกชื่อ';return;}
  if(!/^0[0-9]{9}$/.test(phone.replace(/[-\s]/g,''))){err.textContent='กรุณากรอกเบอร์มือถือ 10 หลัก';return;}
  btn.disabled=true;err.textContent='กำลังเข้าร่วมห้อง...';
