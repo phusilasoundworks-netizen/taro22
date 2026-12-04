@@ -93,7 +93,7 @@ async function uploadAvatar(file){
  const r=await fetch('/api/avatar',{method:'POST',credentials:'same-origin',body:form});
  const d=await r.json();if(!r.ok)throw Error(d.error||'อัปโหลดรูปไม่สำเร็จ');return d.avatar_url;
 }
-let activeRoomCode='',activeRoomLink='',selectedShuffleHand='';
+let activeRoomCode='',activeRoomLink='',selectedShuffleHand='',shuffleFrameReady=false,shuffleStartPending=false;
 function selectShuffleHand(hand){
  selectedShuffleHand=hand;
  const start=document.getElementById("startShuffleBtn");if(start)start.disabled=false;
@@ -110,11 +110,12 @@ function startCustomerShuffle(){
  document.getElementById("startShuffleBtn").disabled=true;
  document.getElementById("shuffleStatus").textContent="กำลังเตรียมสำรับไพ่...";
  const mode=selectedShuffleHand==="left"?"ritual":"riffle";
- const send=()=>frame.contentWindow.postMessage({type:"taro22-start-shuffle",mode},"*");
- if(frame.contentWindow.__taro22Ready)send();else frame.addEventListener("load",send,{once:true});
+ if(shuffleFrameReady)frame.contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);
+ else{shuffleStartPending=true;document.getElementById("shuffleStatus").textContent="กำลังโหลดประสบการณ์สับไพ่ กรุณารอสักครู่...";}
 }
 window.addEventListener("message",e=>{
  if(e.origin!==window.location.origin||!e.data||!String(e.data.type||"").startsWith("taro22-"))return;
+ if(e.data.type==="taro22-shuffle-ready"){shuffleFrameReady=true;if(shuffleStartPending){shuffleStartPending=false;const mode=selectedShuffleHand==="left"?"ritual":"riffle";document.getElementById("shuffleFrame").contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);}}
  if(e.data.type==="taro22-shuffle-started")document.getElementById("shuffleStatus").textContent="ลูกค้ากำลังสับไพ่...";
  if(e.data.type==="taro22-shuffle-complete"){document.getElementById("shuffleStatus").textContent="สับไพ่เสร็จแล้ว พร้อมไปยังขั้นตอนเลือกไพ่";document.getElementById("startShuffleBtn").disabled=false;document.getElementById("startShuffleBtn").textContent="สับไพ่อีกครั้ง";}
 });
