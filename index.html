@@ -185,13 +185,9 @@ function enterSharedRoom(customerName='ลูกค้า'){
  document.getElementById('roomCodeDisplay').textContent='ROOM '+hostRoomCode;
  showView('room');
  document.getElementById('gameWaiting').classList.add('hidden');
- document.getElementById('gameHostStatus').style.display='none';
- document.getElementById('gameControls').style.display='block';
- document.getElementById('gameControls').classList.remove('hidden');
- document.getElementById('gamePrompt').textContent=customerName+' เข้าร่วมห้องแล้ว · เลือกมือเพื่อสับไพ่';
- document.getElementById('handLeft').disabled=false;
- document.getElementById('handRight').disabled=false;
- document.getElementById('startShuffleBtn').disabled=true;
+ document.getElementById('gameControls').style.display='none';
+ document.getElementById('gameHostStatus').style.display='block';
+ document.getElementById('hostGameStatus').textContent=customerName+' เข้าร่วมห้องแล้ว · กำลังทำพิธีสับไพ่';
 }
 function extractRoomCodeFromUrl(){
  const params=new URLSearchParams(window.location.search);
@@ -229,7 +225,7 @@ document.getElementById('customerJoinForm').addEventListener('submit',async e=>{
  if(!/^\d{4}$/.test(activeRoomCode)){err.textContent='กรุณากรอกรหัสห้อง 4 หลัก';return;}if(name.length<1){err.textContent='กรุณากรอกชื่อ';return;}
  if(!/^0[0-9]{9}$/.test(phone.replace(/[-\s]/g,''))){err.textContent='กรุณากรอกเบอร์มือถือ 10 หลัก';return;}
  btn.disabled=true;err.textContent='กำลังเข้าร่วมห้อง...';
- try{const r=await fetch('/api/rooms/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:activeRoomCode,display_name:name,phone})});const d=await r.json();if(!r.ok)throw Error(d.error||'เข้าร่วมห้องไม่สำเร็จ');sessionStorage.setItem('taro22_member_id',d.member.id);sessionStorage.setItem('taro22_member_name',name);history.replaceState({},'', '/?room='+encodeURIComponent(activeRoomCode)+'&joined=1');showView('room');document.getElementById('gameWaiting').classList.add('hidden');document.getElementById('gameHostStatus').style.display='none';document.getElementById('gameControls').style.display='block';document.getElementById('gameControls').classList.remove('hidden');document.getElementById('handLeft').disabled=false;document.getElementById('handRight').disabled=false;}
+ try{const r=await fetch('/api/rooms/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:activeRoomCode,display_name:name,phone})});const d=await r.json();if(!r.ok)throw Error(d.error||'เข้าร่วมห้องไม่สำเร็จ');sessionStorage.setItem('taro22_member_id',d.member.id);sessionStorage.setItem('taro22_member_name',name);window.location.href='/shuffle-room.html?room='+encodeURIComponent(activeRoomCode);}
  catch(x){err.textContent=x.message;btn.disabled=false;}
 });
 async function copyRoomDetails(code,link){
