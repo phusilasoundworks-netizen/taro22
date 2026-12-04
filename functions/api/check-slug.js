@@ -10,7 +10,8 @@ export async function onRequestGet({request,env}){
     const c=config(env);
     const rows=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=slug&slug=eq."+encodeURIComponent(slug)+"&limit=1",{method:"GET"});
     return json({available:rows.length===0,valid:true});
-  }catch{
-    return json({available:false,valid:true,check_error:true,error:"ตรวจสอบฐานข้อมูลไม่สำเร็จ กรุณาลองใหม่"},503);
+  }catch(e){
+    console.error("TARO22 check-slug failed:",e?.message||e);
+    return json({available:false,valid:true,check_error:true,error:"ตรวจสอบฐานข้อมูลไม่สำเร็จ ("+String(e?.message||"server error").slice(0,140)+")"},503);
   }
 }
