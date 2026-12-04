@@ -1509,6 +1509,8 @@
         if (event.origin !== window.location.origin || !event.data || event.data.type !== 'taro22-start-shuffle' || !spectatorMode) return;
         if (isShuffling) return;
         const mode = event.data.mode === 'riffle' ? 'riffle' : 'ritual';
+        const sharedCount = Number(event.data.count) || 0;
+        if (sharedCount > 0) shuffleCount = Math.max(shuffleCount, sharedCount - 1);
         shuffleMode = mode;
         modeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
         window.parent.postMessage({ type: 'taro22-shuffle-started' }, window.location.origin);
