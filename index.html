@@ -104,8 +104,8 @@ function selectShuffleHand(hand){
  const left=document.getElementById('handLeft'),right=document.getElementById('handRight');
  left.classList.toggle('selected',hand==='left');right.classList.toggle('selected',hand==='right');
  left.setAttribute('aria-pressed',String(hand==='left'));right.setAttribute('aria-pressed',String(hand==='right'));
- const status=document.getElementById('handChoiceStatus');
- status.textContent=hand==='left'?'คุณเลือกสับไพ่ด้วยมือซ้าย · FULL RITUAL':'คุณเลือกสับไพ่ด้วยมือขวา · RIFFLE CASCADE';
+ const status=document.getElementById('handChoiceStatus')||document.getElementById('shuffleStatus');
+ if(status)status.textContent=hand==='left'?'คุณเลือกสับไพ่ด้วยมือซ้าย · FULL RITUAL':'คุณเลือกสับไพ่ด้วยมือขวา · RIFFLE CASCADE';
 }
 function sendShuffleCommand(){
  const frame=document.getElementById("shuffleFrame");
