@@ -98,7 +98,13 @@ export async function onRequestPost({request,env}){
       const id=state.reserve_cards[index];
       const target=state.main_cards.find(x=>Number(x.position)===Number(state.target_position));
       if(!target)throw Error("ไม่พบตำแหน่งที่แม่หมอเลือก");
+      const extraIndex=(target.extras||[]).length;
       target.extras=[...(target.extras||[]),{card_id:id}];
+      // During a follow-up draw in the reading phase, the new card is revealed to both people immediately.
+      if(state.return_to_reading){
+        const opened=Array.isArray(state.revealed_cards)?state.revealed_cards:[];
+        state.revealed_cards=[...opened,"extra:"+target.position+":"+extraIndex];
+      }
       state.reserve_cards=state.reserve_cards.filter(x=>x!==id);
       state.target_position=null;
       if(state.return_to_reading){state.phase="reading";state.return_to_reading=false;}else if(state.reserve_cards.length===0)state.phase="reading";
