@@ -300,7 +300,7 @@
       100% { opacity: 0; transform: scale(1.16); }
     }
   </style>
-<style>.mode-pill,#shuffleBtn{display:none!important}</style>
+
 </head>
 <body>
   <div class="velvet-table" id="velvetTable">
@@ -395,13 +395,13 @@
       <!-- Shuffle Choreography Style Pill -->
       <div class="mode-pill rounded-full p-1 flex items-center gap-1 shadow-lg" role="group" aria-label="เลือกรูปแบบการสับไพ่">
         <button type="button" data-mode="ritual" class="mode-btn active px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
-          Full Ritual
+          🤚 มือซ้าย · FULL RITUAL
         </button>
         <button type="button" data-mode="weave" class="mode-btn px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
           Over & Under
         </button>
         <button type="button" data-mode="riffle" class="mode-btn px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
-          Riffle Cascade
+          🖐 มือขวา · RIFFLE CASCADE
         </button>
       </div>
 
@@ -455,6 +455,15 @@
       const iconSoundOn = document.getElementById('iconSoundOn');
       const iconSoundOff = document.getElementById('iconSoundOff');
       const modeButtons = document.querySelectorAll('.mode-btn');
+      const roomParams = new URLSearchParams(window.location.search);
+      const roomCode = roomParams.get('room') || '';
+      const spectatorMode = roomParams.get('host') === '1';
+      if (spectatorMode) {
+        document.querySelector('.mode-pill').style.display = 'none';
+        shuffleBtn.style.display = 'none';
+        stageViewport.style.pointerEvents = 'none';
+        statusLabel.textContent = 'กำลังรอลูกค้าเริ่มสับไพ่';
+      }
 
       let isShuffling = false;
       let shuffleMode = 'ritual'; // 'ritual' | 'weave' | 'riffle'
@@ -1455,21 +1464,26 @@
       /* =========================================================================
          7. INTERACTIVE CONTROLS & POINTER PARALLAX EVENTS
       ========================================================================= */
+      function startFromGameControl() {
+        if (spectatorMode || isShuffling) return;
+        window.parent.postMessage({ type: 'taro22-user-shuffle-request', room_code: roomCode, mode: shuffleMode }, window.location.origin);
+        performShuffle();
+      }
       shuffleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        performShuffle();
+        startFromGameControl();
       });
 
-      // Allow tapping directly on the 3D tarot deck to trigger shuffle
+      // The original deck itself remains clickable, just like the approved demo.
       stageViewport.addEventListener('click', () => {
-        performShuffle();
+        startFromGameControl();
       });
 
       // Shuffle Mode Selector Pills
       modeButtons.forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (isShuffling) return;
+          if (isShuffling || spectatorMode) return;
           modeButtons.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           shuffleMode = btn.dataset.mode;
@@ -1492,7 +1506,7 @@
 
       // Parent room controls the approved two-hand flow.
       window.addEventListener('message', (event) => {
-        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'taro22-start-shuffle') return;
+        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'taro22-start-shuffle' || !spectatorMode) return;
         if (isShuffling) return;
         const mode = event.data.mode === 'riffle' ? 'riffle' : 'ritual';
         shuffleMode = mode;
