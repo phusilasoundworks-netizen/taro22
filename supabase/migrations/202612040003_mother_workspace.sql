@@ -62,3 +62,7 @@ on conflict (id) do update set
   allowed_mime_types=array['image/jpeg','image/png','image/webp'];
 
 comment on column public.rooms.mother_id is 'Mother account that created/owns this reading room.';
+
+insert into public.mother_service_categories(mother_id,category_key,is_enabled)
+select user_id,'tarot22',true from public.mother_profiles
+on conflict (mother_id,category_key) do nothing;
