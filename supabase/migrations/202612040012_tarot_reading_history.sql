@@ -1,6 +1,7 @@
 -- TARO22: retain two reserve cards and persist completed reading records.
 alter table public.room_spreads
-  add column if not exists completed_at timestamptz;
+  add column if not exists completed_at timestamptz,
+  add column if not exists reference_code text;
 
 create table if not exists public.tarot_readings (
   id uuid primary key default gen_random_uuid(),
