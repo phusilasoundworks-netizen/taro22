@@ -45,7 +45,7 @@ async function connectRealtime(){
    toast.textContent='อัปเดตแบบเรียลไทม์';
   });
   channel.on('broadcast',{event:'selection:begin'},()=>{toast.textContent='ลูกค้าเริ่มเลือกไพ่แล้ว';});
-  await channel.subscribe();toast.textContent='เชื่อมต่อแม่หมอแบบเรียลไทม์แล้ว';
+  await channel.subscribe();await poll();toast.textContent='เชื่อมต่อแม่หมอแบบเรียลไทม์แล้ว';
  }catch(e){toast.textContent='เชื่อมต่อ Realtime ไม่สำเร็จ · '+e.message;console.error(e);}
 }
 if(host){page.classList.add('observer-mode');document.getElementById('heading').textContent='กำลังติดตามการเลือกไพ่';document.getElementById('subheading').textContent='รายการจะแสดงตามลำดับที่ลูกค้ากดเลือก';connectRealtime();}else if(!room||!member){toast.textContent='ไม่พบข้อมูลห้องลูกค้า กรุณาเข้าห้องผ่านลิงก์จากแม่หมอ';confirmBtn.disabled=true;clearBtn.disabled=true;}
