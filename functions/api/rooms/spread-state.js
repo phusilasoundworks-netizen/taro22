@@ -21,7 +21,19 @@ async function loadState(c,room){
   const again=await sb(c.url,c.service,"/rest/v1/room_spreads?select=*&room_id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
   return again?.[0]||null;
 }
-function publicState(state){\n  const opened=new Set(Array.isArray(state.revealed_cards)?state.revealed_cards:[]);\n  return {...state,main_cards:(state.main_cards||[]).map(card=>({position:card.position,card_id:opened.has("main:"+card.position+":-1")?card.card_id:null,extras:(card.extras||[]).map((extra,index)=>({card_id:opened.has("extra:"+card.position+":"+index)?extra.card_id:null}))})),reserve_cards:(state.reserve_cards||[]).map((_,index)=>index)};\n}\nasync function authorize(request,env,c,room,body){
+function publicState(state){
+  const opened=new Set(Array.isArray(state.revealed_cards)?state.revealed_cards:[]);
+  return {
+    ...state,
+    main_cards:(state.main_cards||[]).map(card=>({
+      position:card.position,
+      card_id:opened.has("main:"+card.position+":-1")?card.card_id:null,
+      extras:(card.extras||[]).map((extra,index)=>({card_id:opened.has("extra:"+card.position+":"+index)?extra.card_id:null}))
+    })),
+    reserve_cards:(state.reserve_cards||[]).map((_,index)=>index)
+  };
+}
+async function authorize(request,env,c,room,body){
   if(body.role==="mother"){
     const a=await sessionFor(request,env);if(a.error)return {error:a.error};
     const u=await currentUser(a.c,a.s);
@@ -65,8 +77,9 @@ export async function onRequestPost({request,env}){
       if(body.action!=="pick")throw Error("ลูกค้าสามารถเลือกไพ่สำรองได้เท่านั้น");
       if(state.phase!=="placing")throw Error("หมดช่วงเลือกไพ่แล้ว");
       if(!state.target_position)throw Error("รอแม่หมอเลือกตำแหน่งก่อน");
-      const id=Number(body.card_id);
-      if(!Number.isInteger(id)||!state.reserve_cards.includes(id))throw Error("ไพ่ใบนี้ไม่อยู่ในแถวไพ่สำรองแล้ว");
+      const index=Number(body.card_index);
+      if(!Number.isInteger(index)||index<0||index>=state.reserve_cards.length)throw Error("ไพ่ใบนี้ไม่อยู่ในแถวไพ่สำรองแล้ว");
+      const id=state.reserve_cards[index];
       const target=state.main_cards.find(x=>Number(x.position)===Number(state.target_position));
       if(!target)throw Error("ไม่พบตำแหน่งที่แม่หมอเลือก");
       target.extras=[...(target.extras||[]),{card_id:id}];
@@ -76,7 +89,7 @@ export async function onRequestPost({request,env}){
     }
     state.updated_at=new Date().toISOString();
     await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,updated_at:state.updated_at})});
-    await broadcast(c,room.id,"spread:update",{state,actor:auth.role});
-    return json({ok:true,state},200,auth.headers||{});
+    await broadcast(c,room.id,"spread:update",{updated_at:state.updated_at,actor:auth.role});
+    return json({ok:true,state:publicState(state)},200,auth.headers||{});
   }catch(e){return json({error:e.message||"อัปเดตหน้าไพ่ไม่สำเร็จ"},400)}
 }
