@@ -21,7 +21,7 @@ async function loadState(c,room){
   const again=await sb(c.url,c.service,"/rest/v1/room_spreads?select=*&room_id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
   return again?.[0]||null;
 }
-async function authorize(request,env,c,room,body){
+function publicState(state){\n  const opened=new Set(Array.isArray(state.revealed_cards)?state.revealed_cards:[]);\n  return {...state,main_cards:(state.main_cards||[]).map(card=>({position:card.position,card_id:opened.has("main:"+card.position+":-1")?card.card_id:null,extras:(card.extras||[]).map((extra,index)=>({card_id:opened.has("extra:"+card.position+":"+index)?extra.card_id:null}))})),reserve_cards:(state.reserve_cards||[]).map((_,index)=>index)};\n}\nasync function authorize(request,env,c,room,body){
   if(body.role==="mother"){
     const a=await sessionFor(request,env);if(a.error)return {error:a.error};
     const u=await currentUser(a.c,a.s);
@@ -43,7 +43,7 @@ export async function onRequestPost({request,env}){
     if(!room)return json({error:"ไม่พบห้องนี้"},404);
     const auth=await authorize(request,env,c,room,body);if(auth.error)return auth.error;
     let state=await loadState(c,room);if(!state)throw Error("เตรียมหน้าไพ่ไม่สำเร็จ");
-    if(body.action==="status")return json({room_id:room.id,room_code:code,role:auth.role,state,supabase_url:c.url,supabase_anon_key:c.anon},200,auth.headers||{});
+    if(body.action==="status")return json({room_id:room.id,room_code:code,role:auth.role,state:publicState(state),supabase_url:c.url,supabase_anon_key:c.anon},200,auth.headers||{});
     if(auth.role==="mother"){
       if(body.action==="target"){
         if(state.phase!=="placing")throw Error("ตอนนี้อยู่ในขั้นตอนเปิดไพ่แล้ว");
