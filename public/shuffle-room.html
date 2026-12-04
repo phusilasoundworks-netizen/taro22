@@ -36,31 +36,65 @@ button{font:inherit;cursor:pointer}.start,.next{width:100%;margin-top:10px;paddi
 <button class="next" id="next" type="button">ไปเลือกไพ่</button>
 </section>
 <script>
-const params=new URLSearchParams(location.search),room=params.get('room')||'';
+const params=new URLSearchParams(location.search),room=params.get('room')||'',isHost=params.get('host')==='1';
 document.getElementById('roomLabel').textContent=room?'ROOM '+room:'';
 const frame=document.getElementById('deck'),left=document.getElementById('left'),right=document.getElementById('right'),start=document.getElementById('start'),status=document.getElementById('status');
-let selected='',ready=false,done=false;
-function choose(hand){selected=hand;left.classList.toggle('active',hand==='left');right.classList.toggle('active',hand==='right');start.disabled=false;status.textContent=hand==='left'?'เลือกมือซ้าย · FULL RITUAL':'เลือกมือขวา · RIFFLE CASCADE';}
-left.addEventListener('click',()=>choose('left'));right.addEventListener('click',()=>choose('right'));
-frame.addEventListener('load',()=>{ready=true;status.textContent='เลือกมือซ้ายหรือมือขวา แล้วกดเริ่มสับไพ่';});
-start.addEventListener('click',()=>{
- if(!selected)return;
- if(!ready){status.textContent='กำลังโหลดเกมสับไพ่ กรุณารอสักครู่';return;}
- start.disabled=true;left.disabled=true;right.disabled=true;
- document.getElementById('choicePanel').classList.add('hidden');
- const mode=selected==='left'?'ritual':'riffle';
+const choicePanel=document.getElementById('choicePanel'),completePanel=document.getElementById('completePanel');
+let selected='',ready=false,lastStartedAt='',lastCount=0,poll=null;
+const memberId=sessionStorage.getItem('taro22_member_id')||'';
+if(isHost){
+ choicePanel.classList.add('hidden');
+ completePanel.classList.add('hidden');
+ const p=document.createElement('section');p.className='panel';p.id='hostPanel';
+ p.innerHTML='<h1>แม่หมอกำลังรับชมการสับไพ่</h1><div class="status" id="hostProgress">กำลังรอลูกค้าเริ่มสับไพ่</div><div class="status" id="hostCount">สับไพ่แล้ว 0 ครั้ง</div>';
+ document.body.appendChild(p);
+}
+function showStatus(message){const el=isHost?document.getElementById('hostProgress'):status;if(el)el.textContent=message;}
+function play(mode){
+ if(!ready){showStatus('กำลังโหลดเกมสับไพ่...');return false;}
  frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode},location.origin);
+ showStatus('กำลังสับไพ่...');
+ return true;
+}
+function choose(hand){if(isHost)return;selected=hand;left.classList.toggle('active',hand==='left');right.classList.toggle('active',hand==='right');start.disabled=false;status.textContent=hand==='left'?'เลือกมือซ้าย · FULL RITUAL':'เลือกมือขวา · RIFFLE CASCADE';}
+if(!isHost){left.addEventListener('click',()=>choose('left'));right.addEventListener('click',()=>choose('right'));}
+frame.addEventListener('load',()=>{ready=true;if(!isHost)status.textContent='เลือกมือซ้ายหรือมือขวา แล้วกดเริ่มสับไพ่';});
+start.addEventListener('click',async()=>{
+ if(isHost||!selected)return;
+ if(!ready){status.textContent='กำลังโหลดเกมสับไพ่ กรุณารอสักครู่';return;}
+ if(!memberId){status.textContent='ไม่พบข้อมูลผู้เข้าร่วม กรุณากลับไปเข้าร่วมห้องใหม่';return;}
+ start.disabled=true;left.disabled=true;right.disabled=true;
+ const mode=selected==='left'?'ritual':'riffle';
+ status.textContent='กำลังเริ่มสับไพ่...';
+ try{
+  const r=await fetch('/api/rooms/shuffle-state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:room,member_id:memberId,mode})});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'เริ่มสับไพ่ไม่สำเร็จ');
+  lastCount=d.shuffle_count;play(mode);
+ }catch(e){status.textContent=e.message;start.disabled=false;left.disabled=false;right.disabled=false;}
 });
+async function pollHost(){
+ if(!isHost||!room)return;
+ try{
+  const r=await fetch('/api/rooms/shuffle-state?room='+encodeURIComponent(room),{credentials:'same-origin',cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'อ่านสถานะเกมไม่สำเร็จ');
+  document.getElementById('hostCount').textContent='ลูกค้ากดสับไพ่แล้ว '+(d.shuffle_count||0)+' ครั้ง';
+  if(d.shuffle_started_at&&d.shuffle_started_at!==lastStartedAt){
+   lastStartedAt=d.shuffle_started_at;lastCount=d.shuffle_count||0;
+   showStatus('ลูกค้าเริ่มสับไพ่ครั้งที่ '+lastCount+' แล้ว');
+   if(ready)play(d.shuffle_mode||'ritual');
+  }
+ }catch(e){showStatus(e.message);}
+}
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data)return;
- if(e.data.type==='taro22-shuffle-ready')ready=true;
- if(e.data.type==='taro22-shuffle-started')status.textContent='กำลังสับไพ่...';
+ if(e.data.type==='taro22-shuffle-ready'){ready=true;if(isHost)pollHost();}
+ if(e.data.type==='taro22-shuffle-started')showStatus(isHost?'กำลังแสดงการสับไพ่ของลูกค้า...':'กำลังสับไพ่...');
  if(e.data.type==='taro22-shuffle-complete'){
-  done=true;document.getElementById('choicePanel').classList.add('hidden');document.getElementById('completePanel').classList.remove('hidden');
+  showStatus(isHost?'ลูกค้าสับไพ่เสร็จแล้ว':'สับไพ่เสร็จแล้ว พร้อมไปเลือกไพ่');
+  if(!isHost){choicePanel.classList.add('hidden');completePanel.classList.remove('hidden');}
  }
 });
-document.getElementById('next').addEventListener('click',()=>{
- location.href='/select-cards.html?room='+encodeURIComponent(room);
-});
+if(isHost){pollHost();poll=setInterval(pollHost,1200);}
+document.getElementById('next').addEventListener('click',()=>{location.href='/select-cards.html?room='+encodeURIComponent(room);});
 </script>
 </body></html>
