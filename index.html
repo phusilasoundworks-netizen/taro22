@@ -173,7 +173,7 @@ async function checkHostRoomStatus(){
   if(d.joined){
    document.getElementById('createdRoomStatus').textContent='ลูกค้า '+(d.customer_name||'')+' เข้าร่วมห้องแล้ว · กำลังเปิดหน้าเกม';
    if(hostRoomPoll){clearInterval(hostRoomPoll);hostRoomPoll=null;}
-   enterSharedRoom(d.customer_name||'ลูกค้า');
+   window.location.href='/shuffle-room.html?room='+encodeURIComponent(hostRoomCode)+'&host=1';
   }
  }catch(e){document.getElementById('createdRoomStatus').textContent=e.message}
 }
