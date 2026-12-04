@@ -1,4 +1,4 @@
-import {json,sessionFor,currentUser,sb,originAllowed} from "./_lib/auth.js";
+import {json,sessionFor,currentUser,sb,originAllowed} from "../_lib/auth.js";
 
 function randomCode(){
   const a=new Uint32Array(1);crypto.getRandomValues(a);
