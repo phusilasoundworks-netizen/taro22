@@ -1205,6 +1205,15 @@
         window.parent.postMessage({ type: 'taro22-shuffle-complete' }, window.location.origin);
       }
 
+      // Parent page invokes this directly (same-origin iframe), avoiding message timing/race issues.
+      window.startTaro22Shuffle = function(mode) {
+        if (isShuffling) return false;
+        shuffleMode = mode === 'riffle' ? 'riffle' : 'ritual';
+        modeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === shuffleMode));
+        performShuffle();
+        return true;
+      };
+
       /**
        * Over & Under 3D Interleaving Pass:
        * Cards alternate from Left and Right piles; some arc gracefully OVER the center
