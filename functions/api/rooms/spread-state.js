@@ -58,7 +58,8 @@ export async function onRequestPost({request,env}){
     if(body.action==="status")return json({room_id:room.id,room_code:code,role:auth.role,state:publicState(state),supabase_url:c.url,supabase_anon_key:c.anon},200,auth.headers||{});
     if(auth.role==="mother"){
       if(body.action==="target"){
-        if(state.phase!=="placing" || state.return_to_reading)throw Error("ตอนนี้ไม่สามารถเลือกตำแหน่งในช่วงนี้ได้");\n        if(state.reserve_cards.length<=2)throw Error("เหลือไพ่สำรอง 2 ใบสุดท้ายแล้ว เริ่มอ่านไพ่ได้เลย");
+        if(state.phase!=="placing" || state.return_to_reading)throw Error("ตอนนี้ไม่สามารถเลือกตำแหน่งในช่วงนี้ได้");
+        if(state.reserve_cards.length<=2)throw Error("เหลือไพ่สำรอง 2 ใบสุดท้ายแล้ว เริ่มอ่านไพ่ได้เลย");
         const pos=Number(body.position);if(!Number.isInteger(pos)||pos<1||pos>10)throw Error("ตำแหน่งไพ่ไม่ถูกต้อง");
         state.target_position=pos;
       }else if(body.action==="start-reading"){
