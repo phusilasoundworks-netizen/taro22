@@ -1,2 +1,2 @@
-import {json,clearCookie,readCookie,config,sb} from "./_lib/auth.js";
-export async function onRequestPost({request,env}){try{const c=config(env),s=readCookie(request);if(s?.access_token)await sb(c.url,c.anon,"/auth/v1/logout",{method:"POST",bearer:s.access_token})}catch{}return json({ok:true},200,{"Set-Cookie":clearCookie()})}
+import {json,clearCookie,readCookie,config,sb,originAllowed} from "./_lib/auth.js";
+export async function onRequestPost({request,env}){if(!originAllowed(request))return json({error:"คำขอไม่ถูกต้อง"},403);try{const c=config(env),s=readCookie(request);if(s?.access_token)await sb(c.url,c.anon,"/auth/v1/logout",{method:"POST",bearer:s.access_token})}catch{}return json({ok:true},200,{"Set-Cookie":clearCookie()})}
