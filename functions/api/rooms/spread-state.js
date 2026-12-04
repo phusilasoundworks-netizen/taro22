@@ -1,0 +1,82 @@
+import {json,sessionFor,currentUser,sb,config,originAllowed} from "../_lib/auth.js";
+
+async function broadcast(c,roomId,event,payload){
+  const r=await fetch(c.url+"/realtime/v1/api/broadcast",{method:"POST",headers:{"apikey":c.service,"content-type":"application/json"},body:JSON.stringify({messages:[{topic:"room:"+roomId,event,payload,private:false}]})});
+  if(!r.ok)throw Error("ส่งสัญญาณ Realtime ไม่สำเร็จ");
+}
+async function roomByCode(c,code){
+  const rows=await sb(c.url,c.service,"/rest/v1/rooms?select=id,room_code,mother_id,status&room_code=eq."+encodeURIComponent(code)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
+  return rows?.[0]||null;
+}
+async function loadState(c,room){
+  let rows=await sb(c.url,c.service,"/rest/v1/room_spreads?select=*&room_id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
+  if(rows?.[0])return rows[0];
+  const selected=await sb(c.url,c.service,"/rest/v1/room_selections?select=card_id,selection_order&room_id=eq."+encodeURIComponent(room.id)+"&order=selection_order.asc",{method:"GET",bearer:c.serviceJwt});
+  if(!selected||selected.length!==10)throw Error("ยังไม่มีไพ่หลักครบ 10 ใบจากการเลือกของลูกค้า");
+  const ids=selected.map(x=>Number(x.card_id));
+  const main=selected.map((x,i)=>({position:i+1,card_id:Number(x.card_id),extras:[]}));
+  const reserve=Array.from({length:22},(_,i)=>i).filter(id=>!ids.includes(id));
+  rows=await sb(c.url,c.service,"/rest/v1/room_spreads",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({room_id:room.id,main_cards:main,reserve_cards:reserve,target_position:null,phase:"placing",revealed_cards:[]})});
+  if(rows?.[0])return rows[0];
+  const again=await sb(c.url,c.service,"/rest/v1/room_spreads?select=*&room_id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
+  return again?.[0]||null;
+}
+async function authorize(request,env,c,room,body){
+  if(body.role==="mother"){
+    const a=await sessionFor(request,env);if(a.error)return {error:a.error};
+    const u=await currentUser(a.c,a.s);
+    if(u.id!==room.mother_id)return {error:json({error:"คุณไม่มีสิทธิ์ควบคุมห้องนี้"},403)};
+    return {role:"mother",headers:a.set?{"Set-Cookie":a.set}:{}};
+  }
+  const memberId=String(body.member_id||"");
+  if(!/^[0-9a-f-]{36}$/i.test(memberId))return {error:json({error:"ไม่พบข้อมูลผู้เข้าร่วมห้อง"},401)};
+  const members=await sb(c.url,c.service,"/rest/v1/room_members?select=id&room_id=eq."+encodeURIComponent(room.id)+"&id=eq."+encodeURIComponent(memberId)+"&role=eq.guest&limit=1",{method:"GET",bearer:c.serviceJwt});
+  if(!members?.length)return {error:json({error:"ไม่มีสิทธิ์ในห้องนี้"},403)};
+  return {role:"guest",memberId};
+}
+export async function onRequestPost({request,env}){
+  if(!originAllowed(request))return json({error:"คำขอไม่ถูกต้อง"},403);
+  try{
+    const body=await request.json(),code=String(body.room_code||"").trim();
+    if(!/^\\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
+    const c=config(env),room=await roomByCode(c,code);
+    if(!room)return json({error:"ไม่พบห้องนี้"},404);
+    const auth=await authorize(request,env,c,room,body);if(auth.error)return auth.error;
+    let state=await loadState(c,room);if(!state)throw Error("เตรียมหน้าไพ่ไม่สำเร็จ");
+    if(body.action==="status")return json({room_id:room.id,room_code:code,role:auth.role,state,supabase_url:c.url,supabase_anon_key:c.anon},200,auth.headers||{});
+    if(auth.role==="mother"){
+      if(body.action==="target"){
+        if(state.phase!=="placing")throw Error("ตอนนี้อยู่ในขั้นตอนเปิดไพ่แล้ว");
+        const pos=Number(body.position);if(!Number.isInteger(pos)||pos<1||pos>10)throw Error("ตำแหน่งไพ่ไม่ถูกต้อง");
+        state.target_position=pos;
+      }else if(body.action==="reveal"){
+        if(state.phase==="placing" && state.reserve_cards.length)throw Error("กรุณาวางไพ่เสริมให้ครบก่อนเริ่มเปิดไพ่");
+        const type=body.card_type==="extra"?"extra":"main",pos=Number(body.position),index=type==="extra"?Number(body.extra_index):-1;
+        if(!Number.isInteger(pos)||pos<1||pos>10)throw Error("ตำแหน่งไพ่ไม่ถูกต้อง");
+        const card=state.main_cards.find(x=>Number(x.position)===pos);if(!card)throw Error("ไม่พบไพ่ตำแหน่งนี้");
+        const target=type==="main"?card:card.extras?.[index];
+        if(!target)throw Error("ไม่พบไพ่เสริมใบนี้");
+        const key=type+":"+pos+":"+index;
+        const opened=Array.isArray(state.revealed_cards)?state.revealed_cards:[];
+        if(opened.includes(key))throw Error("ไพ่ใบนี้เปิดไปแล้ว");
+        state.revealed_cards=[...opened,key];state.phase="reading";state.target_position=null;
+      }else throw Error("คำสั่งแม่หมอไม่ถูกต้อง");
+    }else{
+      if(body.action!=="pick")throw Error("ลูกค้าสามารถเลือกไพ่สำรองได้เท่านั้น");
+      if(state.phase!=="placing")throw Error("หมดช่วงเลือกไพ่แล้ว");
+      if(!state.target_position)throw Error("รอแม่หมอเลือกตำแหน่งก่อน");
+      const id=Number(body.card_id);
+      if(!Number.isInteger(id)||!state.reserve_cards.includes(id))throw Error("ไพ่ใบนี้ไม่อยู่ในแถวไพ่สำรองแล้ว");
+      const target=state.main_cards.find(x=>Number(x.position)===Number(state.target_position));
+      if(!target)throw Error("ไม่พบตำแหน่งที่แม่หมอเลือก");
+      target.extras=[...(target.extras||[]),{card_id:id}];
+      state.reserve_cards=state.reserve_cards.filter(x=>x!==id);
+      state.target_position=null;
+      if(state.reserve_cards.length===0)state.phase="reading";
+    }
+    state.updated_at=new Date().toISOString();
+    await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,updated_at:state.updated_at})});
+    await broadcast(c,room.id,"spread:update",{state,actor:auth.role});
+    return json({ok:true,state},200,auth.headers||{});
+  }catch(e){return json({error:e.message||"อัปเดตหน้าไพ่ไม่สำเร็จ"},400)}
+}
