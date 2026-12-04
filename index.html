@@ -123,7 +123,7 @@ window.addEventListener("message",e=>{
  if(e.data.type==="taro22-shuffle-started")document.getElementById("shuffleStatus").textContent="ลูกค้ากำลังสับไพ่...";
  if(e.data.type==="taro22-shuffle-complete"){document.getElementById("shuffleStatus").textContent="สับไพ่เสร็จแล้ว พร้อมไปยังขั้นตอนเลือกไพ่";document.getElementById("startShuffleBtn").disabled=false;document.getElementById("startShuffleBtn").textContent="สับไพ่อีกครั้ง";}
 });
-async async function createReadingRoom(){
+async function createReadingRoom(){
  const btn=document.querySelector('#dashboard .work-card button');
  if(btn){btn.disabled=true;btn.textContent='กำลังสร้างห้อง...'}
  try{
