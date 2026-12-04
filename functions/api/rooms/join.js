@@ -20,7 +20,7 @@ export async function onRequestPost({request,env}){
     const room=rooms?.[0];
     if(!room)return json({error:"ไม่พบห้องนี้ กรุณาตรวจสอบลิงก์จากแม่หมอ"},404);
     if(room.status==="completed")return json({error:"ห้องนี้ปิดการใช้งานแล้ว"},409);
-    const members=await sb(c.url,c.service,"/rest/v1/room_members",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"return=representation"},body:JSON.stringify({room_id:room.id,display_name:name,phone_e164:phone,role:"customer"})});
+    const members=await sb(c.url,c.service,"/rest/v1/room_members",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"return=representation"},body:JSON.stringify({room_id:room.id,display_name:name,phone_e164:phone,role:"guest"})});
     const member=members?.[0];
     if(!member)throw Error("เข้าร่วมห้องไม่สำเร็จ");
     return json({room:{room_code:room.room_code,status:room.status},member:{id:member.id,display_name:member.display_name}},201);
