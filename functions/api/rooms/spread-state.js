@@ -87,7 +87,7 @@ export async function onRequestPost({request,env}){
         const motherProfile=mothers?.[0]||null;
         const completedAt=new Date().toISOString();
         const record={
-          room_id:room.id,room_code:room.room_code,mother_id:room.mother_id,
+          room_id:room.id,room_code:room.room_code,reference_code:"T22-"+room.room_code+"-"+completedAt.slice(0,10).replace(/-/g,""),mother_id:room.mother_id,
           mother_name:motherProfile?.display_name||null,mother_phone_e164:motherProfile?.phone_e164||null,
           customer_name:customer?.display_name||null,customer_phone_e164:customer?.phone_e164||null,
           main_cards:state.main_cards,reserve_cards_remaining:state.reserve_cards,
@@ -96,7 +96,7 @@ export async function onRequestPost({request,env}){
         };
         await sb(c.url,c.service,"/rest/v1/tarot_readings?on_conflict=room_id",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(record)});
         await sb(c.url,c.service,"/rest/v1/rooms?id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed"})});
-        state.phase="completed";state.target_position=null;state.explain_position=null;state.completed_at=completedAt;
+        state.phase="completed";state.target_position=null;state.explain_position=null;state.completed_at=completedAt;state.reference_code=record.reference_code;
       }else if(body.action==="reveal"){
         if(state.phase==="placing" && state.reserve_cards.length)throw Error("กรุณาวางไพ่เสริมให้ครบก่อนเริ่มเปิดไพ่");
         const type=body.card_type==="extra"?"extra":"main",pos=Number(body.position),index=type==="extra"?Number(body.extra_index):-1;
