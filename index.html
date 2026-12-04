@@ -1,1 +1,394 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d19">
+<title>TARO22 | Tarot Reading</title>
+<meta name="description" content="TARO22 - Interactive Tarot Reading Experience">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+
+:root {
+  --gold: #d8b56b;
+  --gold-light: #f5dfaa;
+  --purple: #342344;
+  --bg: #100d19;
+  --panel: #1a1525;
+  --muted: #a69aaf;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 35%, #30203d 0%, #171222 48%, #0d0a13 100%);
+  color: #fff;
+  font-family: 'Kanit', sans-serif;
+  overflow-x: hidden;
+}
+
+header {
+  padding: 22px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff12;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 5px;
+  color: var(--gold-light);
+}
+
+.logo span {
+  color: white;
+  font-weight: 300;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 65px 20px 45px;
+  text-align: center;
+}
+
+.eyebrow {
+  color: var(--gold);
+  letter-spacing: 5px;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: clamp(38px, 8vw, 66px);
+  font-weight: 400;
+  letter-spacing: 5px;
+  color: var(--gold-light);
+}
+
+.subtitle {
+  color: #c2b5ce;
+  font-size: 15px;
+  font-weight: 300;
+  margin-top: 12px;
+}
+
+.deck {
+  width: 155px;
+  height: 245px;
+  margin: 48px auto 40px;
+  position: relative;
+  perspective: 800px;
+}
+
+.card {
+  position: absolute;
+  width: 125px;
+  height: 205px;
+  left: 15px;
+  top: 20px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: linear-gradient(145deg,#493253,#171020 75%);
+  box-shadow: 0 15px 40px #0009;
+}
+
+.card:nth-child(1) { transform: rotate(-18deg) translateX(-22px); }
+.card:nth-child(2) { transform: rotate(12deg) translateX(17px); }
+.card:nth-child(3) { transform: rotate(-3deg); }
+
+.card-inner {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #d8b56b88;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: var(--gold);
+}
+
+.card-inner::before {
+  content: "✧";
+  position: absolute;
+  font-size: 85px;
+  opacity: .22;
+}
+
+.card-inner span {
+  z-index: 1;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 7px;
+  padding: 13px 28px;
+  font-size: 15px;
+  transition: .2s;
+}
+
+.primary {
+  background: linear-gradient(135deg,#f1d99b,#b58b42);
+  color: #21172a;
+  border: none;
+  font-weight: 600;
+}
+
+.secondary {
+  background: transparent;
+  color: var(--gold-light);
+  border: 1px solid #b99555;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-top: 75px;
+}
+
+.feature {
+  background: #ffffff08;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  padding: 23px 12px;
+}
+
+.feature .icon {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.feature h3 {
+  color: var(--gold-light);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.feature p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+  font-weight: 300;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  border-top: 1px solid #ffffff12;
+  color: #80758d;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 390px;
+  background: #21192d;
+  border: 1px solid var(--gold);
+  border-radius: 15px;
+  padding: 30px 22px;
+  text-align: center;
+}
+
+.modal-content h2 {
+  color: var(--gold-light);
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.modal-content p {
+  color: #c3b8ce;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.modal-content input {
+  width: 100%;
+  margin: 20px 0 12px;
+  padding: 13px;
+  border: 1px solid #a88b58;
+  border-radius: 7px;
+  background: #120e1b;
+  color: white;
+  font: inherit;
+  text-align: center;
+}
+
+.close {
+  margin-top: 12px;
+  background: transparent;
+  border: none;
+  color: #b8a9c2;
+}
+
+@media(max-width:600px) {
+  header { padding: 18px 20px; }
+  .logo { font-size: 20px; }
+  main { padding-top: 48px; }
+  .features { grid-template-columns: 1fr; gap: 10px; margin-top: 50px; }
+  .feature { padding: 17px; }
+  .actions { flex-direction: column; padding: 0 15px; }
+  .actions button { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">TARO<span>22</span></div>
+  <div class="status">TAROT READING PLATFORM</div>
+</header>
+
+<main>
+  <div class="eyebrow">✧ THE ART OF TAROT ✧</div>
+
+  <h1>TARO22</h1>
+
+  <p class="subtitle">
+    Discover the story written in the cards.
+  </p>
+
+  <div class="deck">
+    <div class="card"><div class="card-inner"><span>✧</span></div></div>
+    <div class="card"><div class="card-inner"><span>☾</span></div></div>
+    <div class="card"><div class="card-inner"><span>✦</span></div></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" onclick="openModal('customer')">
+      เข้าร่วมดูดวง
+    </button>
+
+    <button class="secondary" onclick="openModal('mother')">
+      สำหรับแม่หมอ
+    </button>
+  </div>
+
+  <section class="features">
+    <div class="feature">
+      <div class="icon">✧</div>
+      <h3>22 Major Arcana</h3>
+      <p>ไพ่ยิปซี 22 ใบ</p>
+    </div>
+
+    <div class="feature">
+      <div class="icon">♧</div>
+      <h3>Interactive Reading</h3>
+      <p>เลือกไพ่ด้วยตัวเอง</p>
+    </div>
+
+    <div class="feature">
+      <div class="icon">☾</div>
+      <h3>Live Experience</h3>
+      <p>ดูดวงร่วมกันแบบออนไลน์</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  TARO22 · THE JOURNEY OF YOUR CARDS
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h2 id="modalTitle">TARO22</h2>
+    <p id="modalText"></p>
+    <input id="roomCode" placeholder="กรอกรหัสห้องดูดวง"
+      style="display:none">
+    <button class="primary" id="modalAction" onclick="modalAction()">
+      ตกลง
+    </button>
+    <br>
+    <button class="close" onclick="closeModal()">ปิดหน้าต่าง</button>
+  </div>
+</div>
+
+<script>
+let currentMode = '';
+
+function openModal(mode) {
+  currentMode = mode;
+  const modal = document.getElementById('modal');
+  const title = document.getElementById('modalTitle');
+  const text = document.getElementById('modalText');
+  const code = document.getElementById('roomCode');
+  const action = document.getElementById('modalAction');
+
+  modal.classList.add('show');
+
+  if (mode === 'customer') {
+    title.textContent = 'เข้าร่วมดูดวง';
+    text.textContent = 'กรอกรหัสห้องที่ได้รับจากแม่หมอ';
+    code.style.display = 'block';
+    action.textContent = 'เข้าร่วมห้อง';
+  } else {
+    title.textContent = 'สำหรับแม่หมอ';
+    text.textContent = 'ระบบควบคุมการดูดวงจะเปิดใช้งานหลังจากตั้งค่าห้องและสิทธิ์ผู้ดูแลเสร็จสมบูรณ์';
+    code.style.display = 'none';
+    action.textContent = 'รับทราบ';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function modalAction() {
+  if (currentMode === 'customer') {
+    alert('ระบบเข้าร่วมห้องกำลังรอการเชื่อมต่อฐานข้อมูลในขั้นตอนถัดไป');
+  } else {
+    closeModal();
+  }
+}
+</script>
+
+</body>
+</html>
