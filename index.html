@@ -109,25 +109,14 @@ function selectShuffleHand(hand){
 }
 function sendShuffleCommand(){
  const frame=document.getElementById("shuffleFrame");
- if(!frame||!frame.contentWindow)return;
+ if(!frame||!frame.contentWindow){document.getElementById("shuffleStatus").textContent="ไม่พบหน้าเกมสับไพ่ กรุณารีเฟรช";document.getElementById("startShuffleBtn").disabled=false;return;}
  const mode=selectedShuffleHand==="left"?"ritual":"riffle";
  document.getElementById("gameControls").style.display="none";
  document.getElementById("gameWaiting").classList.add("hidden");
  document.getElementById("shuffleExperience").style.display="block";
  document.getElementById("shuffleExperience").style.zIndex="6";
  document.getElementById("shuffleStatus").textContent="กำลังสับไพ่...";
- try{
-  if(typeof frame.contentWindow.startTaro22Shuffle==="function"){
-   frame.contentWindow.startTaro22Shuffle(mode);
-  }else{
-   document.getElementById("shuffleStatus").textContent="กำลังโหลดเกมสับไพ่ กรุณาลองอีกครั้ง";
-   document.getElementById("startShuffleBtn").disabled=false;
-  }
- }catch(err){
-  console.error("TARO22 shuffle start failed:",err);
-  document.getElementById("shuffleStatus").textContent="เปิดเกมสับไพ่ไม่สำเร็จ กรุณาลองใหม่";
-  document.getElementById("startShuffleBtn").disabled=false;
- }
+ frame.contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);
 }
 function startCustomerShuffle(){
  if(!selectedShuffleHand)return;
@@ -196,11 +185,12 @@ function enterSharedRoom(customerName='ลูกค้า'){
  document.getElementById('roomCodeDisplay').textContent='ROOM '+hostRoomCode;
  showView('room');
  document.getElementById('gameWaiting').classList.add('hidden');
- document.getElementById('gameControls').style.display='none';
- document.getElementById('gameHostStatus').style.display='block';
- document.getElementById('hostGameStatus').textContent=customerName+' เข้าร่วมห้องแล้ว · รอเลือกมือเพื่อสับไพ่';
- document.getElementById('handLeft').disabled=true;
- document.getElementById('handRight').disabled=true;
+ document.getElementById('gameHostStatus').style.display='none';
+ document.getElementById('gameControls').style.display='block';
+ document.getElementById('gameControls').classList.remove('hidden');
+ document.getElementById('gamePrompt').textContent=customerName+' เข้าร่วมห้องแล้ว · เลือกมือเพื่อสับไพ่';
+ document.getElementById('handLeft').disabled=false;
+ document.getElementById('handRight').disabled=false;
  document.getElementById('startShuffleBtn').disabled=true;
 }
 function extractRoomCodeFromUrl(){
