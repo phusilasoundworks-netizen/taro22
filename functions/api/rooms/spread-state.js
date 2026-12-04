@@ -66,7 +66,7 @@ export async function onRequestPost({request,env}){
         state.phase="reading";
       }else if(body.action==="add-extra"){
         if(state.phase!=="reading")throw Error("ต้องอยู่ในช่วงอธิบายไพ่ก่อนจึงจะจับไพ่เพิ่มได้");
-        if(!state.reserve_cards.length)throw Error("ไม่มีไพ่สำรองเหลือแล้ว");
+        if(state.reserve_cards.length<=2)throw Error("เหลือไพ่สำรอง 2 ใบสุดท้าย สงวนไว้และไม่สามารถจับเพิ่มได้");
         const pos=Number(body.position);if(!Number.isInteger(pos)||pos<1||pos>10)throw Error("ตำแหน่งไพ่ไม่ถูกต้อง");
         if(!(state.revealed_cards||[]).includes("main:"+pos+":-1"))throw Error("ต้องเปิดไพ่หลักตำแหน่งนี้ก่อน");
         state.phase="placing";state.target_position=pos;state.return_to_reading=true;state.explain_position=null;
@@ -77,6 +77,26 @@ export async function onRequestPost({request,env}){
         state.explain_position=pos;
       }else if(body.action==="close-explain"){
         state.explain_position=null;
+      }else if(body.action==="finish-reading"){
+        if(state.phase!=="reading")throw Error("ยังไม่อยู่ในช่วงอ่านไพ่");
+        const opened=new Set(Array.isArray(state.revealed_cards)?state.revealed_cards:[]);
+        for(let pos=1;pos<=10;pos++)if(!opened.has("main:"+pos+":-1"))throw Error("กรุณาเปิดไพ่หลักให้ครบทั้ง 10 ใบก่อนจบการทำนาย");
+        const members=await sb(c.url,c.service,"/rest/v1/room_members?select=display_name,phone_e164&room_id=eq."+encodeURIComponent(room.id)+"&role=eq.guest&order=joined_at.desc&limit=1",{method:"GET",bearer:c.serviceJwt});
+        const customer=members?.[0]||null;
+        const mothers=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=display_name,phone_e164&user_id=eq."+encodeURIComponent(room.mother_id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
+        const motherProfile=mothers?.[0]||null;
+        const completedAt=new Date().toISOString();
+        const record={
+          room_id:room.id,room_code:room.room_code,mother_id:room.mother_id,
+          mother_name:motherProfile?.display_name||null,mother_phone_e164:motherProfile?.phone_e164||null,
+          customer_name:customer?.display_name||null,customer_phone_e164:customer?.phone_e164||null,
+          main_cards:state.main_cards,reserve_cards_remaining:state.reserve_cards,
+          revealed_cards:state.revealed_cards||[],reading_snapshot:state,
+          completed_at:completedAt,status:"completed"
+        };
+        await sb(c.url,c.service,"/rest/v1/tarot_readings?on_conflict=room_id",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(record)});
+        await sb(c.url,c.service,"/rest/v1/rooms?id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed"})});
+        state.phase="completed";state.target_position=null;state.explain_position=null;state.completed_at=completedAt;
       }else if(body.action==="reveal"){
         if(state.phase==="placing" && state.reserve_cards.length)throw Error("กรุณาวางไพ่เสริมให้ครบก่อนเริ่มเปิดไพ่");
         const type=body.card_type==="extra"?"extra":"main",pos=Number(body.position),index=type==="extra"?Number(body.extra_index):-1;
@@ -92,6 +112,7 @@ export async function onRequestPost({request,env}){
     }else{
       if(body.action!=="pick")throw Error("ลูกค้าสามารถเลือกไพ่สำรองได้เท่านั้น");
       if(state.phase!=="placing")throw Error("หมดช่วงเลือกไพ่แล้ว");
+      if(state.reserve_cards.length<=2)throw Error("เหลือไพ่สำรอง 2 ใบสุดท้าย สงวนไว้และไม่สามารถเลือกได้");
       if(!state.target_position)throw Error("รอแม่หมอเลือกตำแหน่งก่อน");
       const index=Number(body.card_index);
       if(!Number.isInteger(index)||index<0||index>=state.reserve_cards.length)throw Error("ไพ่ใบนี้ไม่อยู่ในแถวไพ่สำรองแล้ว");
@@ -110,7 +131,7 @@ export async function onRequestPost({request,env}){
       if(state.return_to_reading){state.phase="reading";state.return_to_reading=false;}else if(state.reserve_cards.length===0)state.phase="reading";
     }
     state.updated_at=new Date().toISOString();
-    await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,explain_position:state.explain_position,return_to_reading:state.return_to_reading,updated_at:state.updated_at})});
+    await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,explain_position:state.explain_position,return_to_reading:state.return_to_reading,completed_at:state.completed_at||null,updated_at:state.updated_at})});
     await broadcast(c,room.id,"spread:update",{updated_at:state.updated_at,actor:auth.role});
     return json({ok:true,state:publicState(state)},200,auth.headers||{});
   }catch(e){return json({error:e.message||"อัปเดตหน้าไพ่ไม่สำเร็จ"},400)}
