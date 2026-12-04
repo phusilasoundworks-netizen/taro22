@@ -8,7 +8,7 @@ export async function onRequestGet({request,env}){
       return json({available:false,valid:false,error:"ใช้ a-z, 0-9 และขีดกลาง ความยาว 3–30 ตัว"},200);
     }
     const c=config(env);
-    const rows=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=slug&slug=eq."+encodeURIComponent(slug)+"&limit=1",{method:"GET"});
+    const rows=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=slug&slug=eq."+encodeURIComponent(slug)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
     return json({available:rows.length===0,valid:true});
   }catch(e){
     console.error("TARO22 check-slug failed:",e?.message||e);
