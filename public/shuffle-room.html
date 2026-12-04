@@ -75,7 +75,7 @@ start.addEventListener('click',async()=>{
 async function pollHost(){
  if(!isHost||!room)return;
  try{
-  const r=await fetch('/api/rooms/shuffle-state?room='+encodeURIComponent(room),{credentials:'same-origin',cache:'no-store'});
+  const r=await fetch('/api/rooms/shuffle-state',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',room_code:room}),cache:'no-store'});
   const d=await r.json();if(!r.ok)throw Error(d.error||'อ่านสถานะเกมไม่สำเร็จ');
   document.getElementById('hostCount').textContent='ลูกค้ากดสับไพ่แล้ว '+(d.shuffle_count||0)+' ครั้ง';
   if(d.shuffle_started_at&&d.shuffle_started_at!==lastStartedAt){
