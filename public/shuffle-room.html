@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07120e">
+<title>TARO22 · พิธีสับไพ่</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b08;color:#f5dfaa;font-family:system-ui,'Noto Sans Thai',sans-serif}
+#deck{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#050b08}
+.top{position:fixed;z-index:5;top:env(safe-area-inset-top,12px);left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;color:#e8cb86;letter-spacing:3px;font-size:12px;text-shadow:0 2px 8px #000}
+.panel{position:fixed;z-index:6;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 24px));padding:16px;border:1px solid #b89551;border-radius:17px;background:rgba(4,18,13,.94);box-shadow:0 12px 40px #0009;text-align:center}
+h1{font-size:18px;font-weight:500;margin:0 0 12px}.hands{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hand{min-height:116px;border:1px solid #806b49;border-radius:13px;background:#1b1423;color:#f4dfab;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.hand .emoji{font-size:27px}.hand strong{font-size:14px}.hand small{font-size:11px;color:#c7b7ce}.hand.active{outline:2px solid #e6c779;background:#392844}
+button{font:inherit;cursor:pointer}.start,.next{width:100%;margin-top:10px;padding:14px;border:0;border-radius:11px;background:linear-gradient(100deg,#f6dfa0,#c59b48);color:#21172a;font-weight:700}.start:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:12px;color:#d5c7ad;margin-top:10px;min-height:18px}.hidden{display:none!important}
+@media(max-width:420px){.panel{padding:12px}.hand{min-height:104px}}
+</style>
+</head>
+<body>
+<div class="top"><strong>TARO22</strong><span id="roomLabel"></span></div>
+<iframe id="deck" src="/shuffle.html" title="TARO22 เกมสับไพ่" allow="autoplay"></iframe>
+<section class="panel" id="choicePanel">
+<h1>เลือกมือที่ต้องการสับไพ่</h1>
+<div class="hands">
+<button class="hand" id="left" type="button"><span class="emoji">🤚</span><strong>มือซ้าย</strong><small>สับไพ่เต็มรูปแบบ</small><small>FULL RITUAL</small></button>
+<button class="hand" id="right" type="button"><span class="emoji">🖐️</span><strong>มือขวา</strong><small>สับไพ่แบบริฟเฟิล</small><small>RIFFLE CASCADE</small></button>
+</div>
+<button class="start" id="start" type="button" disabled>✧ เริ่มสับไพ่</button>
+<div class="status" id="status">เลือกมือซ้ายหรือมือขวาก่อนเริ่มสับไพ่</div>
+</section>
+<section class="panel hidden" id="completePanel">
+<h1>สับไพ่เสร็จเรียบร้อยแล้ว</h1>
+<div class="status">สำรับไพ่พร้อมแล้ว ไปเลือกไพ่ 10 ใบกัน</div>
+<button class="next" id="next" type="button">ไปเลือกไพ่</button>
+</section>
+<script>
+const params=new URLSearchParams(location.search),room=params.get('room')||'';
+document.getElementById('roomLabel').textContent=room?'ROOM '+room:'';
+const frame=document.getElementById('deck'),left=document.getElementById('left'),right=document.getElementById('right'),start=document.getElementById('start'),status=document.getElementById('status');
+let selected='',ready=false,done=false;
+function choose(hand){selected=hand;left.classList.toggle('active',hand==='left');right.classList.toggle('active',hand==='right');start.disabled=false;status.textContent=hand==='left'?'เลือกมือซ้าย · FULL RITUAL':'เลือกมือขวา · RIFFLE CASCADE';}
+left.addEventListener('click',()=>choose('left'));right.addEventListener('click',()=>choose('right'));
+frame.addEventListener('load',()=>{ready=true;status.textContent='เลือกมือซ้ายหรือมือขวา แล้วกดเริ่มสับไพ่';});
+start.addEventListener('click',()=>{
+ if(!selected)return;
+ if(!ready){status.textContent='กำลังโหลดเกมสับไพ่ กรุณารอสักครู่';return;}
+ start.disabled=true;left.disabled=true;right.disabled=true;
+ document.getElementById('choicePanel').classList.add('hidden');
+ const mode=selected==='left'?'ritual':'riffle';
+ frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode},location.origin);
+});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||!e.data)return;
+ if(e.data.type==='taro22-shuffle-ready')ready=true;
+ if(e.data.type==='taro22-shuffle-started')status.textContent='กำลังสับไพ่...';
+ if(e.data.type==='taro22-shuffle-complete'){
+  done=true;document.getElementById('choicePanel').classList.add('hidden');document.getElementById('completePanel').classList.remove('hidden');
+ }
+});
+document.getElementById('next').addEventListener('click',()=>{
+ location.href='/select-cards.html?room='+encodeURIComponent(room);
+});
+</script>
+</body></html>
