@@ -70,7 +70,7 @@ begin
   )
   values (
     new.mother_id,
-    (new.created_at at time zone 'UTC')::date,
+    (new.created_at at time zone 'Asia/Bangkok')::date,
     case when new.event_type = 'profile_view' then 1 else 0 end,
     case when new.event_type = 'join_click' then 1 else 0 end,
     case when new.event_type = 'room_created' then 1 else 0 end,
@@ -95,17 +95,46 @@ create trigger analytics_events_rollup
 after insert on public.analytics_events
 for each row execute function public.taro22_rollup_analytics_event();
 
+-- Unique visitors are derived from the same event stream, not stored as a second counter.
+create or replace view public.mother_daily_analytics
+with (security_invoker = true)
+as
+select
+  s.mother_id,
+  s.stat_date,
+  s.page_views,
+  coalesce(v.unique_visitors, 0)::bigint as unique_visitors,
+  s.join_clicks,
+  s.rooms_created,
+  s.rooms_joined,
+  s.readings_completed,
+  s.updated_at
+from public.mother_daily_stats s
+left join (
+  select
+    mother_id,
+    (created_at at time zone 'Asia/Bangkok')::date as stat_date,
+    count(distinct visitor_key) filter (where event_type = 'profile_view' and visitor_key is not null) as unique_visitors
+  from public.analytics_events
+  where mother_id is not null
+  group by mother_id, (created_at at time zone 'Asia/Bangkok')::date
+) v on v.mother_id = s.mother_id and v.stat_date = s.stat_date;
+
 -- Analytics writes and reads are server-side only. Do not expose raw visitor events to browsers.
 alter table public.analytics_events enable row level security;
 alter table public.mother_daily_stats enable row level security;
 
 revoke all on table public.analytics_events from anon, authenticated;
 revoke all on table public.mother_daily_stats from anon, authenticated;
+revoke all on table public.mother_daily_analytics from anon, authenticated;
 grant select, insert on table public.analytics_events to service_role;
 grant select on table public.mother_daily_stats to service_role;
+grant select on table public.mother_daily_analytics to service_role;
 grant usage, select on sequence public.analytics_events_id_seq to service_role;
 
 comment on table public.analytics_events is
 'TARO22 single source of truth for profile and reading journey analytics. Server-side access only.';
 comment on table public.mother_daily_stats is
 'TARO22 daily rollups derived automatically from analytics_events; not a separate event stream.';
+comment on view public.mother_daily_analytics is
+'Daily mother metrics with unique visitors derived from analytics_events.';
