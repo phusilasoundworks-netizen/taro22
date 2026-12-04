@@ -1,3 +1,8 @@
+
+async function broadcast(c,topic,event,payload){
+  const r=await fetch(c.url+"/realtime/v1/api/broadcast",{method:"POST",headers:{"apikey":c.service,"content-type":"application/json"},body:JSON.stringify({messages:[{topic,event,payload,private:false}]})});
+  if(!r.ok)throw Error("ส่งสัญญาณ Realtime ไม่สำเร็จ");
+}
 import {json,sessionFor,currentUser,sb,config,originAllowed} from "../_lib/auth.js";
 
 export async function onRequestPost({request,env}){
@@ -9,9 +14,9 @@ export async function onRequestPost({request,env}){
     if(body.action==="status"){
       const a=await sessionFor(request,env);if(a.error)return a.error;
       const u=await currentUser(a.c,a.s);
-      const rooms=await sb(a.c.url,a.c.service,"/rest/v1/rooms?select=room_code,shuffle_count,shuffle_mode,shuffle_started_at&room_code=eq."+encodeURIComponent(code)+"&mother_id=eq."+encodeURIComponent(u.id)+"&limit=1",{method:"GET",bearer:a.c.serviceJwt});
+      const rooms=await sb(a.c.url,a.c.service,"/rest/v1/rooms?select=id,room_code,shuffle_count,shuffle_mode,shuffle_started_at&room_code=eq."+encodeURIComponent(code)+"&mother_id=eq."+encodeURIComponent(u.id)+"&limit=1",{method:"GET",bearer:a.c.serviceJwt});
       if(!rooms?.[0])return json({error:"ไม่พบห้องนี้ หรือคุณไม่มีสิทธิ์ดูสถานะ"},404);
-      return json(rooms[0]);
+      return json({...rooms[0],supabase_url:a.c.url,supabase_anon_key:a.c.anon});
     }
     const memberId=String(body.member_id||"").trim(),mode=body.mode==="riffle"?"riffle":"ritual";
     if(!memberId)return json({error:"ไม่พบข้อมูลผู้เล่น"},400);
@@ -22,6 +27,8 @@ export async function onRequestPost({request,env}){
     const current=await sb(c.url,c.service,"/rest/v1/rooms?select=shuffle_count&id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
     const count=(Number(current?.[0]?.shuffle_count)||0)+1;
     const rows=await sb(c.url,c.service,"/rest/v1/rooms?id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=representation"},body:JSON.stringify({shuffle_count:count,shuffle_mode:mode,shuffle_started_at:new Date().toISOString()})});
-    return json({ok:true,shuffle_count:count,shuffle_mode:mode,shuffle_started_at:rows?.[0]?.shuffle_started_at||null});
+    const startedAt=rows?.[0]?.shuffle_started_at||null;
+    await broadcast(c,"room:"+room.id,"shuffle:start",{room_code:code,shuffle_count:count,shuffle_mode:mode,shuffle_started_at:startedAt});
+    return json({ok:true,shuffle_count:count,shuffle_mode:mode,shuffle_started_at:startedAt});
   }catch(e){return json({error:e.message||"ดำเนินการไม่สำเร็จ"},400)}
 }
