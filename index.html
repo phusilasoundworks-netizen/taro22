@@ -147,7 +147,7 @@ async function createReadingRoom(){
 async function checkHostRoomStatus(){
  if(!hostRoomCode)return;
  try{
-  const r=await fetch('/api/rooms/status?room_code='+encodeURIComponent(hostRoomCode),{credentials:'same-origin',cache:'no-store'});
+  const r=await fetch('/api/rooms/status',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:hostRoomCode}),cache:'no-store'});
   const d=await r.json();if(!r.ok)throw Error(d.error||'ตรวจสอบสถานะห้องไม่สำเร็จ');
   if(d.joined){
    document.getElementById('createdRoomStatus').textContent='ลูกค้า '+(d.customer_name||'')+' เข้าร่วมห้องแล้ว';
