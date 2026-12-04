@@ -1,7 +1,7 @@
 import {json,sb,config,originAllowed} from "../_lib/auth.js";
 
 function normalizePhone(value){
-  const digits=String(value||"").replace(/\\D/g,"");
+  const digits=String(value||"").replace(/\D/g,"");
   if(digits.length===10&&digits.startsWith("0"))return "+66"+digits.slice(1);
   throw Error("กรุณากรอกเบอร์มือถือไทย 10 หลัก");
 }
@@ -14,7 +14,7 @@ export async function onRequestPost({request,env}){
     const code=String(body.room_code||"").trim();
     const name=String(body.display_name||"").trim();
     const phone=normalizePhone(body.phone);
-    if(!/^\\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
+    if(!/^\d{4}$/.test(code))return json({error:"รหัสห้องไม่ถูกต้อง"},400);
     if(name.length<1||name.length>60)return json({error:"กรุณากรอกชื่อ 1–60 ตัวอักษร"},400);
     const rooms=await sb(c.url,c.service,"/rest/v1/rooms?select=id,room_code,status&room_code=eq."+encodeURIComponent(code)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
     const room=rooms?.[0];
