@@ -260,6 +260,15 @@
       85%, 100% { left: 165%; }
     }
 
+    /* Accessibility: slightly larger typography throughout for older readers */
+    html { font-size: 17px; }
+    #statusLabel { min-height: 1.8em; font-family: Inter, sans-serif; font-weight: 700; line-height: 1.35; }
+    .mode-btn { min-width: 112px; }
+    @media (max-width: 480px) {
+      html { font-size: 17px; }
+      #statusLabel { font-size: 1.12rem; }
+    }
+
     /* Mode Pill Selector */
     .mode-pill {
       background: rgba(4, 19, 13, 0.72);
@@ -370,7 +379,7 @@
       <h1 class="font-cinzel text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.22em] gold-gradient-text leading-tight">
         TARO22
       </h1>
-      <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.34em] text-[#e6c87a]/80 mt-1 uppercase">
+      <p class="font-cinzel text-xs sm:text-sm tracking-[0.28em] text-[#e6c87a]/90 mt-2 uppercase">
         ไพ่เมเจอร์อาร์คานา • 22 ใบ
       </p>
     </header>
@@ -387,19 +396,19 @@
     <footer class="relative z-20 pb-6 sm:pb-9 px-4 flex flex-col items-center gap-3.5 w-full">
       <!-- Subtle Shuffle Phase Indicator -->
       <div class="h-5 flex items-center justify-center">
-        <p id="statusLabel" class="font-cormorant italic text-base sm:text-lg tracking-wider text-[#f3dfb0]/85 transition-opacity duration-300">
+        <p id="statusLabel" class="font-semibold not-italic text-xl sm:text-2xl tracking-wide text-[#fff0bd] drop-shadow-[0_1px_8px_rgba(230,185,76,0.45)] transition-opacity duration-300 text-center">
           ไพ่ทั้ง 22 ใบกำลังรอให้คุณสัมผัส
         </p>
       </div>
 
       <!-- Shuffle Choreography Style Pill -->
       <div class="mode-pill rounded-full p-1 flex items-center gap-1 shadow-lg" role="group" aria-label="เลือกรูปแบบการสับไพ่">
-        <button type="button" data-mode="ritual" class="mode-btn active px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
-          🤚 มือซ้าย · FULL RITUAL
+        <button type="button" data-mode="ritual" aria-label="เลือกมือซ้าย" class="mode-btn active px-5 py-2.5 rounded-full font-semibold text-base sm:text-lg tracking-wide">
+          🤚 มือซ้าย
         </button>
         
-        <button type="button" data-mode="riffle" class="mode-btn px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
-          🖐 มือขวา · RIFFLE CASCADE
+        <button type="button" data-mode="riffle" aria-label="เลือกมือขวา" class="mode-btn px-5 py-2.5 rounded-full font-semibold text-base sm:text-lg tracking-wide">
+          🖐 มือขวา
         </button>
       </div>
 
@@ -414,7 +423,7 @@
         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#ffe885] transition-transform duration-500 group-hover:rotate-90" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"/>
         </svg>
-        <span id="shuffleBtnText" class="font-cinzel font-bold text-sm sm:text-base tracking-[0.26em] gold-gradient-text uppercase">
+        <span id="shuffleBtnText" class="font-cinzel font-bold text-base sm:text-lg tracking-[0.18em] gold-gradient-text">
           สับไพ่
         </span>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#ffe885] transition-transform duration-500 group-hover:-rotate-90" viewBox="0 0 24 24" fill="currentColor">
@@ -425,7 +434,7 @@
       <button
         id="readyForCardsBtn"
         type="button"
-        class="rounded-full px-10 sm:px-14 py-3 flex items-center justify-center gap-3 border border-[#d4af37]/70 bg-[#102b20]/90 text-[#ffe9a6] font-semibold tracking-wide shadow-lg hover:bg-[#173c2c] transition"
+        class="rounded-full px-10 sm:px-14 py-3.5 flex items-center justify-center gap-3 border border-[#d4af37]/70 bg-[#102b20]/90 text-lg sm:text-xl text-[#ffe9a6] font-semibold tracking-wide shadow-lg hover:bg-[#173c2c] transition"
         hidden
       >
         ✧ พร้อมเลือกไพ่ ✧
