@@ -62,7 +62,7 @@ export async function onRequest({ request, env, next }) {
       html = html.replace(/<title>[^<]*<\/title>/i, "<title>" + title + "</title>");
       html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
       html = html.replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + canonical + '">');
-      html = html.replace(/<div id="blog-root">[\s\S]*?<\/div>/i, '<div id="blog-root">' + root + '</div>');
+      html = html.replace("<!--BLOG_CONTENT-->", root);
       const headers = new Headers(response.headers);
       headers.set("content-type", "text/html; charset=utf-8");
       headers.set("cache-control", "public, max-age=60, s-maxage=300");
