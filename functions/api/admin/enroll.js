@@ -10,6 +10,7 @@ export async function onRequestPost({ request, env }) {
     await db(env, "platform_admin_auth?id=eq.true", { method: "PATCH", body: JSON.stringify({ pending_totp_secret_ciphertext: encrypted, updated_at: new Date().toISOString() }) });
     const issuer = "TARO22 Admin";
     const uri = "otpauth://totp/" + encodeURIComponent(issuer + ":" + admin.username) + "?secret=" + secret + "&issuer=" + encodeURIComponent(issuer) + "&algorithm=SHA1&digits=6&period=30";
-    return json({ ok: true, secret, uri, account: admin.username });
+    const refreshedChallenge = await import("./_lib.js").then(m => m.setChallenge({ stage: "setup", ver: Number(admin.session_version) }, env));
+    return json({ ok: true, secret, uri, account: admin.username }, 200, { "Set-Cookie": refreshedChallenge });
   } catch (e) { return json({ error: "สร้าง Authenticator ไม่สำเร็จ ตรวจสอบ Cloudflare Secrets" }, 500); }
 }
