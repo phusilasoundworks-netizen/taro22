@@ -32,3 +32,7 @@ grant select, insert, update, delete on public.blog_categories, public.blog_arti
 insert into public.blog_categories(name,slug,description,sort_order)
 select 'ความรู้เกี่ยวกับไพ่ทาโรต์','tarot-knowledge','บทความและความรู้เกี่ยวกับไพ่ทาโรต์',1
 where not exists(select 1 from public.blog_categories);
+
+insert into public.public_navigation(label,href,sort_order,is_visible)
+select 'บทความ','/blog.html',6,true
+where not exists(select 1 from public.public_navigation where href='/blog.html');
