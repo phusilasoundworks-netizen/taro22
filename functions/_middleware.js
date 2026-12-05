@@ -26,7 +26,7 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   if (request.method === "GET" && (url.pathname === "/blog.html" || /^\/blog\/[a-z0-9][a-z0-9-]{0,140}\/?$/.test(url.pathname))) {
     const articleMatch = url.pathname.match(/^\/blog\/([a-z0-9][a-z0-9-]{0,140})\/?$/);
-    const assetRequest = articleMatch ? new Request(new URL("/blog.html", url.origin), request) : request;
+    const assetRequest = articleMatch ? new Request(new URL("/blog.html", url.origin), { method: "GET", headers: request.headers }) : request;
     const response = await next(assetRequest);
     if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return response;
     try {
