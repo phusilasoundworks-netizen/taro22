@@ -26,7 +26,7 @@ async function loadState(c,room){
   const ids=selected.map(x=>Number(x.card_id));
   const main=selected.map((x,i)=>({position:i+1,card_id:Number(x.card_id),extras:[]}));
   const reserve=Array.from({length:22},(_,i)=>i).filter(id=>!ids.includes(id));
-  rows=await sb(c.url,c.service,"/rest/v1/room_spreads",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({room_id:room.id,main_cards:main,reserve_cards:reserve,target_position:null,phase:"placing",revealed_cards:[]})});
+  rows=await sb(c.url,c.service,"/rest/v1/room_spreads",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({room_id:room.id,main_cards:main,reserve_cards:reserve,target_position:null,phase:"reading",revealed_cards:[]})});
   if(rows?.[0])return rows[0];
   const again=await sb(c.url,c.service,"/rest/v1/room_spreads?select=*&room_id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
   return again?.[0]||null;
