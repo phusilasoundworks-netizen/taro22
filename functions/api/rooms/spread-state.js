@@ -134,10 +134,10 @@ export async function onRequestPost({request,env}){
       const extraIndex=(target.extras||[]).length;
       target.extras=[...(target.extras||[]),{card_id:id}];
       // During a follow-up draw in the reading phase, the new card is revealed to both people immediately.
-      if(state.return_to_reading){
-        const opened=Array.isArray(state.revealed_cards)?state.revealed_cards:[];
-        state.revealed_cards=[...opened,"extra:"+target.position+":"+extraIndex];
-      }
+      // The selected reserve card is now face-up for both participants.
+      const opened=Array.isArray(state.revealed_cards)?state.revealed_cards:[];
+      const extraKey="extra:"+target.position+":"+extraIndex;
+      if(!opened.includes(extraKey))state.revealed_cards=[...opened,extraKey];
       state.reserve_cards=state.reserve_cards.filter(x=>x!==id);
       state.target_position=null;
       if(state.return_to_reading){state.phase="reading";state.return_to_reading=false;}else if(state.reserve_cards.length===0)state.phase="reading";
@@ -145,6 +145,7 @@ export async function onRequestPost({request,env}){
     state.updated_at=new Date().toISOString();
     await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({main_cards:state.main_cards,reserve_cards:state.reserve_cards,target_position:state.target_position,phase:state.phase,revealed_cards:state.revealed_cards,explain_position:state.explain_position,return_to_reading:state.return_to_reading,completed_at:state.completed_at||null,reference_code:state.reference_code||null,updated_at:state.updated_at})});
     await broadcast(c,room.id,"spread:update",{updated_at:state.updated_at,actor:auth.role});
+    if(auth.role==="mother"&&body.action==="close-explain")await broadcast(c,room.id,"explain:close",{at:state.updated_at});
     return json({ok:true,state:publicState(state,auth.role)},200,auth.headers||{});
   }catch(e){return json({error:e.message||"อัปเดตหน้าไพ่ไม่สำเร็จ"},400)}
 }
