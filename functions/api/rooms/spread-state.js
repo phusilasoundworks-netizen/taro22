@@ -92,9 +92,9 @@ export async function onRequestPost({request,env}){
         if(state.phase!=="reading")throw Error("ยังไม่อยู่ในช่วงอ่านไพ่");
         const opened=new Set(Array.isArray(state.revealed_cards)?state.revealed_cards:[]);
         for(let pos=1;pos<=10;pos++)if(!opened.has("main:"+pos+":-1"))throw Error("กรุณาเปิดไพ่หลักให้ครบทั้ง 10 ใบก่อนจบการทำนาย");
-        const members=await sb(c.url,c.service,"/rest/v1/room_members?select=display_name,phone_e164&room_id=eq."+encodeURIComponent(room.id)+"&role=eq.guest&order=joined_at.desc&limit=1",{method:"GET",bearer:c.serviceJwt});
+        const members=await sb(c.url,c.service,"/rest/v1/room_members?select=display_name&room_id=eq."+encodeURIComponent(room.id)+"&role=eq.guest&order=joined_at.desc&limit=1",{method:"GET",bearer:c.serviceJwt});
         const customer=members?.[0]||null;
-        const mothers=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=display_name,phone_e164&user_id=eq."+encodeURIComponent(room.mother_id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
+        const mothers=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=display_name&user_id=eq."+encodeURIComponent(room.mother_id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
         const motherProfile=mothers?.[0]||null;
         const completedAt=new Date().toISOString();
         const record={
@@ -106,7 +106,7 @@ export async function onRequestPost({request,env}){
           completed_at:completedAt,status:"completed"
         };
         await sb(c.url,c.service,"/rest/v1/tarot_readings?on_conflict=room_id",{method:"POST",bearer:c.serviceJwt,headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(record)});
-        await sb(c.url,c.service,"/rest/v1/rooms?id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed"})});
+        await sb(c.url,c.service,"/rest/v1/rooms?id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed",completed_at:completedAt,purge_after:new Date(Date.parse(completedAt)+24*60*60*1000).toISOString()})});
         state.phase="completed";state.target_position=null;state.explain_position=null;state.completed_at=completedAt;state.reference_code=record.reference_code;
       }else if(body.action==="reveal"){
         if(state.phase==="placing" && state.reserve_cards.length)throw Error("กรุณาวางไพ่เสริมให้ครบก่อนเริ่มเปิดไพ่");
