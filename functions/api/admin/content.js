@@ -25,13 +25,14 @@ export async function onRequestGet({ request, env }) {
   try {
     const admin = await getAdminSession(request, env);
     if (!admin) return json({ error: "กรุณาเข้าสู่ระบบใหม่" }, 401);
-    const [pages, faqs, settings, legal] = await Promise.all([
+    const [pages, faqs, settings, legal, navigation] = await Promise.all([
       db(env, "public_pages?select=*&order=updated_at.desc"),
       db(env, "public_faqs?select=*&order=sort_order.asc"),
       db(env, "site_settings?select=*&limit=1"),
-      db(env, "legal_documents?select=*&order=document_type.asc,version.desc")
+      db(env, "legal_documents?select=*&order=document_type.asc,version.desc"),
+      db(env, "public_navigation?select=*&order=sort_order.asc")
     ]);
-    return json({ pages: pages || [], faqs: faqs || [], settings: settings?.[0] || null, legal: legal || [] });
+    return json({ pages: pages || [], faqs: faqs || [], settings: settings?.[0] || null, legal: legal || [], navigation: navigation || [] });
   } catch (e) {
     console.error("TARO22_ADMIN_CONTENT_READ_FAILURE", String(e?.message || e).slice(0, 200));
     return json({ error: "โหลดข้อมูล CMS ไม่สำเร็จ" }, 500);
@@ -78,6 +79,18 @@ export async function onRequestPost({ request, env }) {
       if (!rows?.[0]) throw new Error("FAQ save returned no row");
       await snapshot(env, "public_faqs", rows[0].id, "update", rows[0]);
       return json({ ok: true, faq: rows[0] });
+    }
+    if (body.action === "save_navigation") {
+      const label = String(body.label || "").trim();
+      const href = String(body.href || "").trim();
+      if (!label || label.length > 80 || !/^\/[a-zA-Z0-9/_-]*$/.test(href) || href.startsWith("//")) return json({ error: "ข้อมูลเมนูไม่ถูกต้อง" }, 400);
+      const payload = { label, href, sort_order: Math.max(0, Math.min(10000, Number(body.sort_order) || 0)), is_visible: body.is_visible === true, updated_at: new Date().toISOString() };
+      const rows = body.id
+        ? await db(env, "public_navigation?id=eq." + encodeURIComponent(body.id), { method: "PATCH", body: JSON.stringify(payload) })
+        : await db(env, "public_navigation", { method: "POST", body: JSON.stringify(payload) });
+      if (!rows?.[0]) throw new Error("Navigation save returned no row");
+      await snapshot(env, "public_pages", null, "navigation_update", rows[0]);
+      return json({ ok: true, navigation: rows[0] });
     }
     if (body.action === "save_settings") {
       const payload = {
