@@ -308,6 +308,34 @@
       35% { opacity: 0.95; transform: scale(1.06); }
       100% { opacity: 0; transform: scale(1.16); }
     }
+
+    /* Responsive fallback: allow the shuffle controls to remain reachable
+       when browser text scaling or a short viewport makes the layout taller. */
+    html, body {
+      height: auto;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    body { min-height: 100dvh; }
+    .velvet-table {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: visible;
+    }
+    .stage-viewport {
+      flex: 1 0 clamp(220px, 38vh, 520px);
+      min-height: 220px;
+    }
+    header, footer { flex-shrink: 0; }
+    footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+    @media (max-height: 680px) {
+      .stage-viewport { flex-basis: 220px; }
+      header { padding-top: 12px; }
+      footer { gap: 10px; padding-top: 8px; }
+    }
   </style>
 
 </head>
