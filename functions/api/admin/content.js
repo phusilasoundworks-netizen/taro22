@@ -22,7 +22,6 @@ async function snapshot(env, entityType, entityId, action, snapshot) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!originAllowed(request)) return json({ error: "คำขอไม่ถูกต้อง" }, 403);
   try {
     const admin = await getAdminSession(request, env);
     if (!admin) return json({ error: "กรุณาเข้าสู่ระบบใหม่" }, 401);
