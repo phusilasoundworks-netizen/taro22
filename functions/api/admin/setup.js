@@ -9,9 +9,18 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     if (String(body.bootstrapToken || "") !== env.TARO22_ADMIN_BOOTSTRAP_TOKEN) return json({ error: "Bootstrap Token ไม่ถูกต้อง" }, 403);
     stage = "check_existing_admin";
-    if (await getAdmin(env)) return json({ error: "ระบบตั้งค่าเจ้าของแล้ว ไม่สามารถสมัครซ้ำได้" }, 409);
+    const existing = await getAdmin(env);
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
+    if (existing) {
+      if (existing.totp_enabled) return json({ error: "ระบบตั้งค่าเจ้าของแล้ว ไม่สามารถสมัครซ้ำได้" }, 409);
+      if (username !== existing.username || password.length < 14 || await passwordHash(password, existing.password_salt) !== existing.password_hash) {
+        return json({ error: "Username หรือ Password ไม่ถูกต้องสำหรับดำเนินการตั้งค่าต่อ" }, 401);
+      }
+      stage = "resume_setup_challenge";
+      const challenge = await setChallenge({ stage: "setup", ver: Number(existing.session_version) }, env);
+      return json({ ok: true, next: "/admin/enroll.html", message: "ดำเนินการตั้งค่า Authenticator ต่อได้" }, 200, { "Set-Cookie": challenge });
+    }
     if (!/^[a-zA-Z0-9._-]{4,40}$/.test(username)) return json({ error: "Username ต้องมี 4–40 ตัว ใช้ a-z, 0-9, จุด ขีด หรือขีดล่าง" }, 400);
     if (password.length < 14 || password.length > 128) return json({ error: "Password ต้องมีอย่างน้อย 14 ตัวอักษร" }, 400);
     stage = "hash_password";
