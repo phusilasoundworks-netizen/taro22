@@ -16,8 +16,7 @@ export async function onRequestPost({request,env}){
     const u=await currentUser(a.c,a.s);
     const p=await sb(a.c.url,a.c.anon,"/rest/v1/mother_profiles?select=user_id&user_id=eq."+encodeURIComponent(u.id),{method:"GET",bearer:a.s.access_token});
     if(!p?.length)return json({error:"กรุณาสร้างโปรไฟล์แม่หมอก่อน"},409);
-    const cat=await sb(a.c.url,a.c.anon,"/rest/v1/mother_service_categories?select=category_key&mother_id=eq."+encodeURIComponent(u.id)+"&category_key=eq.tarot22&is_enabled=eq.true",{method:"GET",bearer:a.s.access_token});
-    if(!cat?.length)return json({error:"กรุณาเปิดใช้งานหมวดไพ่ยิปซี 22 ใบก่อน"},409);
+    await sb(a.c.url,a.c.service,"/rest/v1/mother_service_categories?on_conflict=mother_id,category_key",{method:"POST",bearer:a.c.serviceJwt,headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({mother_id:u.id,category_key:"tarot22",is_enabled:true})});
     const hostToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
     const host_token_hash=await sha256(hostToken);
     let created=null;
