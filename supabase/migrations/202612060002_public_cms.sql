@@ -79,7 +79,7 @@ alter table public.content_revisions enable row level security;
 
 revoke all on public.site_settings, public.public_pages, public.public_navigation, public.public_faqs, public.legal_documents, public.content_revisions from anon, authenticated;
 grant select, insert, update, delete on public.site_settings, public.public_pages, public.public_navigation, public.public_faqs, public.legal_documents, public.content_revisions to service_role;
-grant usage, select on sequence public.content_revisions_id_seq to service_role;
+-- Identity sequence privileges are managed by PostgreSQL for inserts into the identity column.
 
 insert into public.site_settings(id,site_name,canonical_origin,default_meta_title,default_meta_description)
 values(true,'TARO22','https://taro22.com','TARO22 – ดูดวงไพ่ทาโรต์ออนไลน์ เปิดไพ่สดแบบเรียลไทม์','แพลตฟอร์มดูดวงไพ่ทาโรต์ออนไลน์ ให้แม่หมอและผู้รับคำปรึกษาเห็นไพ่ใบเดียวกันแบบเรียลไทม์')
