@@ -92,13 +92,13 @@ export async function onRequestPost({request,env}){
         if(state.phase!=="reading")throw Error("ยังไม่อยู่ในช่วงอ่านไพ่");
         const opened=new Set(Array.isArray(state.revealed_cards)?state.revealed_cards:[]);
         for(let pos=1;pos<=10;pos++)if(!opened.has("main:"+pos+":-1"))throw Error("กรุณาเปิดไพ่หลักให้ครบทั้ง 10 ใบก่อนจบการทำนาย");
-        const members=await sb(c.url,c.service,"/rest/v1/room_members?select=display_name&room_id=eq."+encodeURIComponent(room.id)+"&role=eq.guest&order=joined_at.desc&limit=1",{method:"GET",bearer:c.serviceJwt});
+        const members=await sb(c.url,c.service,"/rest/v1/room_members?select=display_name,customer_id&room_id=eq."+encodeURIComponent(room.id)+"&role=eq.guest&order=joined_at.desc&limit=1",{method:"GET",bearer:c.serviceJwt});
         const customer=members?.[0]||null;
         const mothers=await sb(c.url,c.service,"/rest/v1/mother_profiles?select=display_name&user_id=eq."+encodeURIComponent(room.mother_id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
         const motherProfile=mothers?.[0]||null;
         const completedAt=new Date().toISOString();
         const record={
-          room_id:room.id,room_code:room.room_code,reference_code:"T22-"+room.room_code+"-"+completedAt.slice(0,10).replace(/-/g,"")+"-"+room.id.slice(-6).toUpperCase(),mother_id:room.mother_id,
+          room_id:room.id,customer_id:customer?.customer_id||null,room_code:room.room_code,reference_code:"T22-"+room.room_code+"-"+completedAt.slice(0,10).replace(/-/g,"")+"-"+room.id.slice(-6).toUpperCase(),mother_id:room.mother_id,
           mother_name:motherProfile?.display_name||null,
           customer_name:customer?.display_name||null,
           main_cards:state.main_cards,reserve_cards_remaining:state.reserve_cards,
