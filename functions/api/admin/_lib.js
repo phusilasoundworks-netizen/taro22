@@ -52,7 +52,7 @@ async function readSigned(value, secret) {
   } catch { return null; }
 }
 export async function setChallenge(payload, env) {
-  return cookie(CHALLENGE_COOKIE, await signPayload({ ...payload, exp: Math.floor(Date.now()/1000) + 300 }, required(env, "TARO22_ADMIN_SESSION_SECRET")), 300);
+  return cookie(CHALLENGE_COOKIE, await signPayload({ ...payload, exp: Math.floor(Date.now()/1000) + 1800 }, required(env, "TARO22_ADMIN_SESSION_SECRET")), 1800);
 }
 export async function getChallenge(request, env) {
   return readSigned(readCookie(request, CHALLENGE_COOKIE), required(env, "TARO22_ADMIN_SESSION_SECRET"));
