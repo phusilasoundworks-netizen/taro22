@@ -19,6 +19,7 @@ export async function onRequestPost({request,env}){
     const rooms=await sb(c.url,c.service,"/rest/v1/rooms?select=id,room_code,mother_id,status&room_code=eq."+encodeURIComponent(code)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
     const room=rooms?.[0];
     if(!room)return json({error:"ไม่พบห้องนี้ กรุณาตรวจสอบลิงก์จากแม่หมอ"},404);
+    if(!room.mother_id)return json({error:"ห้องนี้ยังไม่มีเจ้าของ กรุณาให้แม่หมอสร้างห้องใหม่"},409);
     if(room.status==="completed")return json({error:"ห้องนี้ปิดการใช้งานแล้ว"},409);
     // Create or reuse this customer under this mother. Phone is not verified here;
     // OTP verification will be required before the customer can access their archive.
