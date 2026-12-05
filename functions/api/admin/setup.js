@@ -27,6 +27,6 @@ export async function onRequestPost({ request, env }) {
   } catch (e) {
     const detail = String(e?.message || e || "Unknown error").replace(/Bearer\s+\S+/gi, "Bearer [redacted]").slice(0, 220);
     console.error("TARO22_ADMIN_SETUP_FAILURE", JSON.stringify({ stage, name: String(e?.name || "Error").slice(0, 50), detail }));
-    return json({ error: "ตั้งค่าบัญชีไม่สำเร็จ", reference: "TARO22_ADMIN_SETUP_FAILURE" }, 500);
+    return json({ error: "ตั้งค่าบัญชีไม่สำเร็จ", reference: "TARO22_ADMIN_SETUP_FAILURE", stage, diagnostic: detail }, 500);
   }
 }
