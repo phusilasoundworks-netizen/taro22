@@ -1,0 +1,47 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#020c08"><title>TARO22 · พิธีสับไพ่</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020c08}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#020c08}</style></head><body><iframe id="game" title="TARO22 เกมสับไพ่เต็มจอ" allow="autoplay"></iframe><script>
+const p=new URLSearchParams(location.search),room=p.get('room')||'',host=p.get('host')==='1',frame=document.getElementById('game');
+frame.src='/shuffle.html?room='+encodeURIComponent(room)+(host?'&host=1':'');
+let lastStartedAt='';
+async function postState(body,path='/api/rooms/shuffle-state'){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'ไม่สามารถอัปเดตสถานะได้');return d;}
+async function pollHost(){
+ if(!host||!room)return;
+ try{
+  const d=await postState({action:'status',room_code:room});
+  if(d.shuffle_started_at&&d.shuffle_started_at!==lastStartedAt){lastStartedAt=d.shuffle_started_at;frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:d.shuffle_mode==='riffle'?'riffle':'ritual',count:d.shuffle_count||0},location.origin);}
+ }catch(e){document.title='TARO22 · '+e.message;}
+}
+async function pollSelectionStage(){
+ if(!host||!room)return;
+ try{const d=await postState({room_code:room},'/api/rooms/status');if(d.status==='selecting')location.replace('/select-cards.html?room='+encodeURIComponent(room)+'&host=1');}
+ catch(e){/* Keep the shuffle view available while room status is temporarily unavailable. */}
+}
+window.addEventListener('message',async e=>{
+ if(e.origin!==location.origin||!e.data)return;
+ if(e.data.type==='taro22-user-shuffle-request'&&!host){
+  try{await postState({room_code:room,member_id:sessionStorage.getItem('taro22_member_id')||'',mode:e.data.mode});}
+  catch(err){document.title='TARO22 · '+err.message;}
+ }
+ if(e.data.type==='taro22-ready-for-cards'&&!host){
+  try{await postState({action:'begin',room_code:room,member_id:sessionStorage.getItem('taro22_member_id')||''},'/api/rooms/selection-state');location.replace('/select-cards.html?room='+encodeURIComponent(room));}
+  catch(err){document.title='TARO22 · '+err.message;}
+ }
+});
+async function startRealtime(){
+ if(!host||!room)return;
+ try{
+  const d=await postState({action:'status',room_code:room});
+  const load=()=>new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';x.onload=resolve;x.onerror=reject;document.head.appendChild(x);});
+  await load();
+  const supabase=window.supabase.createClient(d.supabase_url,d.supabase_anon_key);
+  const channel=supabase.channel('room:'+d.id,{config:{broadcast:{self:false}}});
+  channel.on('broadcast',{event:'shuffle:start'},({payload})=>{
+   frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:payload.shuffle_mode==='riffle'?'riffle':'ritual',count:payload.shuffle_count||0},location.origin);
+  });
+  channel.on('broadcast',{event:'selection:begin'},()=>location.replace('/select-cards.html?room='+encodeURIComponent(room)+'&host=1'));
+  await channel.subscribe();
+  const latest=await postState({action:'status',room_code:room});
+  if(latest.shuffle_started_at&&latest.shuffle_started_at!==lastStartedAt){lastStartedAt=latest.shuffle_started_at;frame.contentWindow.postMessage({type:'taro22-start-shuffle',mode:latest.shuffle_mode==='riffle'?'riffle':'ritual',count:latest.shuffle_count||0},location.origin);}
+ }catch(e){document.title='TARO22 · เชื่อมต่อ Realtime ไม่สำเร็จ';console.error(e);}
+}
+if(host)startRealtime();
+</script></body></html>

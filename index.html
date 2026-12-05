@@ -1,394 +1,388 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100d19">
-<title>TARO22 | Tarot Reading</title>
-<meta name="description" content="TARO22 - Interactive Tarot Reading Experience">
-
+<title>TARO22 – ดูดวงไพ่ทาโรต์ออนไลน์ เปิดไพ่สดแบบเรียลไทม์</title>
+<meta name="description" content="สัมผัสประสบการณ์ดูดวงยุคใหม่กับ TARO22 แพลตฟอร์มดูดวงไพ่ทาโรต์ออนไลน์ ให้แม่หมอและผู้รับคำปรึกษาเห็นไพ่ใบเดียวกันแบบเรียลไทม์ ไม่ต้องเดินทางไปพบกัน">
+<link rel="canonical" href="https://taro22.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TARO22">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://taro22.com/">
+<meta property="og:title" content="TARO22 – ดูดวงไพ่ทาโรต์ออนไลน์ เปิดไพ่สดแบบเรียลไทม์">
+<meta property="og:description" content="ประสบการณ์ดูดวงยุคใหม่ ไม่ต้องเจอตัวเป็น ๆ ก็เห็นไพ่ใบเดียวกัน เปิดไพ่พร้อมกันแบบเรียลไทม์">
+<meta property="og:image" content="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/public/taro22-social-preview.jpg">
+<meta property="og:image:secure_url" content="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/public/taro22-social-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TARO22 – ดูดวงไพ่ทาโรต์ออนไลน์ เปิดไพ่สดแบบเรียลไทม์">
+<meta name="twitter:description" content="ไม่ต้องเจอตัวเป็น ๆ ก็เห็นไพ่ใบเดียวกัน เปิดไพ่พร้อมกันแบบเรียลไทม์">
+<meta name="twitter:image" content="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/public/taro22-social-preview.jpg">
+<link rel="icon" href="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/icon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/icon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/icon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="https://gnidkbggpqanmeqanczv.supabase.co/storage/v1/object/public/tarot-cards/icon/apple-touch-icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+:root{--gold:#d8b56b;--light:#f5dfaa;--bg:#100d19;--panel:#21192d;--muted:#b8a9c2;--line:#59476b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#30203d,#171222 48%,#0d0a13);color:#fff;font-family:'Kanit',sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;border-radius:9px;padding:13px 18px;font-size:15px;transition:.18s}button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:linear-gradient(135deg,#f1d99b,#b58b42);color:#21172a;border:0;font-weight:600}.secondary{background:transparent;color:var(--light);border:1px solid #b99555}.quiet{background:transparent;border:0;color:var(--muted)}header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12}.logo{font-size:24px;font-weight:600;letter-spacing:5px;color:var(--light)}.logo-home{background:none;border:0;padding:0;border-radius:0;font-family:inherit;line-height:1}.logo-home:focus-visible{outline:2px solid var(--gold);outline-offset:6px}.logo span{color:white;font-weight:300}.status{color:var(--muted);font-size:11px;letter-spacing:1px}.header-right{display:flex;align-items:center;gap:16px}.header-signup{background:transparent;border:1px solid var(--gold);color:var(--light);padding:8px 14px;font-size:13px;white-space:nowrap}.slug-status{font-size:12px;min-height:20px;margin-top:6px;color:var(--muted)}.slug-status.available{color:#8de0a6}.slug-status.unavailable{color:#ff9292}.slug-status.checking{color:#e8d18e}main{width:min(100%,900px);margin:auto;padding:48px 20px 60px}.view{display:none}.view.active{display:block}.hero{text-align:center;padding:15px 0 25px}.eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px}.hero h1{font-size:clamp(42px,8vw,68px);font-weight:400;letter-spacing:5px;color:var(--light);margin:8px 0}.subtitle{color:#c2b5ce;font-size:15px;font-weight:300}.deck{width:155px;height:205px;margin:30px auto;position:relative}.card{position:absolute;width:118px;height:180px;left:18px;top:10px;border:1px solid var(--gold);border-radius:9px;background:linear-gradient(145deg,#493253,#171020 75%);box-shadow:0 15px 40px #0009;display:grid;place-items:center;color:var(--gold);font-size:48px}.card:nth-child(1){transform:rotate(-18deg) translateX(-22px)}.card:nth-child(2){transform:rotate(12deg) translateX(17px)}.card:nth-child(3){transform:rotate(-3deg)}.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.actions button{min-width:190px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:55px}.feature,.panel{background:#ffffff08;border:1px solid #ffffff17;border-radius:14px;padding:20px}.feature{text-align:center}.feature b{display:block;color:var(--light);font-weight:400}.feature small{color:var(--muted)}.panel{background:var(--panel);border-color:var(--gold);padding:clamp(20px,4vw,32px);max-width:560px;margin:0 auto;box-shadow:0 18px 55px #0005}.panel h2{text-align:center;color:var(--light);font-weight:400;margin:0 0 6px}.intro{text-align:center;color:#c3b8ce;font-size:13px;margin:0 0 22px}.field{margin:14px 0}.field label{display:block;color:#ead9b5;font-size:14px;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid #655174;border-radius:8px;background:#15101e;color:#fff;padding:12px 13px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--gold)}.field textarea{min-height:95px;resize:vertical}.hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:5px}.required{color:#e5c77f}.optional{color:#bca8d0;font-size:11px}.wide{width:100%;margin-top:10px}.steps{display:flex;justify-content:center;gap:8px;margin:0 0 22px}.step{font-size:11px;color:#bdaec8;border:1px solid #655174;padding:5px 10px;border-radius:30px}.step.current{background:var(--gold);color:#21172a;border-color:var(--gold)}.notice{background:#2a2034;border:1px solid #69543b;border-radius:9px;padding:12px;color:#ead9b5;font-size:12px;line-height:1.7;margin:14px 0}.photo{width:94px;height:94px;border-radius:50%;border:1px dashed var(--gold);display:grid;place-items:center;margin:0 auto 8px;color:var(--gold);font-size:30px;overflow:hidden;background:#171020}.photo img{width:100%;height:100%;object-fit:cover}.linkbox{background:#15101e;border:1px solid #80633b;border-radius:10px;padding:14px;margin:16px 0}.linkurl{color:var(--light);font-size:17px;overflow-wrap:anywhere}.link-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.link-actions button{width:100%;font-size:13px;padding:11px 8px}.success{text-align:center;color:#a9ddb9;margin:10px 0}.footer{text-align:center;color:#80758d;font-size:11px;letter-spacing:1px;padding:25px 10px;border-top:1px solid #ffffff12}.back{margin-bottom:15px}.error{color:#ffb6b6;font-size:12px;margin-top:8px;min-height:18px}.divider{height:1px;background:#ffffff18;margin:20px 0}
+.category-card,.work-card{background:#171020;border:1px solid #80633b;border-radius:12px;padding:15px;margin:14px 0}.category-choice{display:flex;align-items:center;gap:12px;cursor:default}.category-choice input{width:18px;height:18px;accent-color:#d8b56b}.category-choice span{display:grid;gap:3px;flex:1}.category-choice b{color:#f5dfaa;font-weight:500}.category-choice small{color:#b8a9c2;font-size:12px}.category-choice em{font-style:normal;color:#9fdbad;font-size:11px}.work-card h3{margin:0;color:#f5dfaa;font-weight:400}.room-result{margin-top:12px;color:#f5dfaa;text-align:center;overflow-wrap:anywhere}.room-actions{display:flex;gap:10px;margin-top:14px}.room-actions button{flex:1;margin-top:0}.room-link{font-size:12px;color:#c9b8d7;overflow-wrap:anywhere;margin-top:12px}.room-code{font-size:34px;letter-spacing:8px;font-weight:600;margin:8px 0}.work-card button{margin-top:12px}
 
-:root {
-  --gold: #d8b56b;
-  --gold-light: #f5dfaa;
-  --purple: #342344;
-  --bg: #100d19;
-  --panel: #1a1525;
-  --muted: #a69aaf;
+.hero h1{max-width:850px;margin-left:auto;margin-right:auto;font-size:clamp(27px,4.5vw,42px);line-height:1.35;letter-spacing:0}.hero .subtitle{max-width:760px;margin:12px auto;font-size:clamp(18px,2.4vw,23px);line-height:1.6}.hero-description{max-width:650px;margin:0 auto 18px;color:var(--muted);font-size:14px;line-height:1.8}.features .feature small{line-height:1.65}
+.room-page{max-width:760px}
+.room-hero{text-align:center;margin-bottom:22px}
+.room-hero h2{font-size:30px}
+.room-created{display:none;background:#171020;border:1px solid #80633b;border-radius:14px;padding:20px;margin-top:18px}
+.room-created.show{display:block}
+.hand-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.hand-option{background:#171020;border:1px solid #59476b;border-radius:14px;padding:18px 14px;text-align:center;color:#fff;min-width:0}
+.hand-option.selected{border:2px solid var(--gold);background:linear-gradient(160deg,#403047,#21192d);box-shadow:0 0 0 2px #d8b56b22}
+.hand-option .hand{font-size:30px;display:block;margin-bottom:8px}
+.hand-option b{display:block;color:var(--light);font-size:18px;font-weight:500}
+.hand-option small{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:6px}
+.hand-option .method{font-size:10px;letter-spacing:1px;color:#d8b56b;margin-top:10px}
+.room-note{color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+@media(max-width:520px){.hand-options{grid-template-columns:1fr}.hand-option{display:grid;grid-template-columns:48px 1fr;align-items:center;text-align:left;column-gap:10px}.hand-option .hand{grid-row:span 3;margin:0}.hand-option .method{margin-top:3px}}.profile-list{display:grid;gap:12px;margin:20px 0}.profile-item{background:#171020;border:1px solid #59476b;border-radius:10px;padding:14px}.profile-item-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.profile-item h3{font-size:14px;color:#ead9b5;font-weight:400;margin:0}.profile-value{color:#fff;font-size:14px;overflow-wrap:anywhere;margin-top:9px;white-space:pre-wrap}.profile-empty{color:#8f829b;font-style:italic}.edit-btn{padding:7px 12px;font-size:12px;min-width:68px}.editor{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff18}.editor input,.editor textarea{width:100%;border:1px solid #655174;border-radius:8px;background:#100d19;color:#fff;padding:11px}.editor textarea{min-height:85px}.editor-actions{display:flex;gap:8px;margin-top:9px}.editor-actions button{flex:1;padding:9px;font-size:13px}.profile-avatar{width:100px;height:100px;border-radius:50%;overflow:hidden;border:1px solid var(--gold);margin:0 auto 14px;display:grid;place-items:center;color:var(--gold);font-size:30px}.profile-avatar img{width:100%;height:100%;object-fit:cover}.locked-note{font-size:11px;color:#d8b56b;margin-top:7px}@media(max-width:600px){.profile-item{padding:12px}.profile-item-head{align-items:flex-start}}@media(max-width:600px){header{padding:12px 14px}.logo{font-size:19px;letter-spacing:3px}.header-right{gap:0}.status{display:none}.header-signup{font-size:12px;padding:8px 10px}main{padding:30px 15px 45px}.features{grid-template-columns:1fr;gap:9px;margin-top:35px}.feature{padding:14px}.actions{flex-direction:column;padding:0 12px}.actions button{width:100%}.link-actions{grid-template-columns:1fr 1fr}.hero{padding-top:5px}}
+
+/* Mother account settings navigation */
+.dashboard-settings-btn{margin:18px 0 8px;min-height:52px;border-color:#b99555;color:#f5dfaa}
+.settings-panel{max-width:720px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.settings-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;min-height:128px;padding:15px;background:#171020;border:1px solid #59476b;border-radius:12px;color:#fff}
+.settings-tile:active{transform:translateY(2px);border-color:var(--gold)}
+.settings-tile.featured{border-color:#c49a50;background:linear-gradient(145deg,#30213b,#1b1424)}
+.settings-icon{font-size:23px;color:var(--gold);line-height:1.2}
+.settings-tile b{font-size:15px;color:var(--light);font-weight:500}
+.settings-tile small{font-size:11px;color:var(--muted);line-height:1.5}
+.settings-tile em{font-size:10px;color:#d8b56b;font-style:normal;margin-top:auto}
+.setting-placeholder{background:#171020;border:1px solid #59476b;border-radius:10px;padding:14px;margin:12px 0}
+.setting-placeholder b{color:var(--light);font-weight:500}
+.setting-placeholder p{font-size:12px;color:var(--muted);margin:5px 0 9px}
+.setting-placeholder span{font-size:10px;color:#d8b56b}
+@media(max-width:480px){.settings-grid{grid-template-columns:1fr}.settings-tile{min-height:104px;padding:13px}.settings-panel{padding:18px 14px}}
+
+
+/* Mother payment destination settings */
+.payment-panel{max-width:620px}.payment-panel h2{text-align:center}.payment-section h3{font-size:15px;color:var(--light);font-weight:500;margin:0 0 12px}.payment-section select,.payment-section input,.payment-section textarea{width:100%;border:1px solid #655174;border-radius:8px;background:#15101e;color:#fff;padding:12px 13px;font:inherit}.payment-section select:focus,.payment-section input:focus,.payment-section textarea:focus{outline:none;border-color:var(--gold)}.payment-section textarea{min-height:100px;resize:vertical}.payment-qr-preview{min-height:150px;display:grid;place-items:center;border:1px dashed #80633b;border-radius:10px;background:#171020;color:var(--muted);padding:12px;margin:12px 0}.payment-qr-preview img{max-width:100%;max-height:260px;object-fit:contain;border-radius:6px}.payment-panel .notice{line-height:1.8}
+\n/* Account and services page */
+.account-heading{text-align:center;margin-bottom:24px}.account-kicker{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:7px}.settings-group{margin:22px 0 26px}.settings-group h3{font-size:14px;font-weight:400;color:#e9d4a7;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #ffffff18}.settings-group .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-footnote{padding:13px 14px;border:1px solid #5d775f;background:#17251f;border-radius:10px;color:#c4e0c7;font-size:12px;line-height:1.7;text-align:center;margin-top:8px}.about-panel{max-width:620px}.about-panel h2{text-align:center}.about-block{padding:15px;background:#171020;border:1px solid #59476b;border-radius:10px;margin:12px 0}.about-block b,.about-support b{color:var(--light);font-weight:500}.about-block p,.about-support p{font-size:12px;color:var(--muted);line-height:1.7;margin:6px 0 0}.about-support{padding:18px;border:1px solid #80633b;border-radius:12px;background:linear-gradient(145deg,#30213b,#1b1424);margin-top:18px}.about-support .settings-icon{margin-bottom:7px}.about-support span{display:block;font-size:11px;color:#d8b56b;margin-top:10px}
+@media(max-width:480px){.settings-group .settings-grid{grid-template-columns:1fr}.settings-group{margin:18px 0 22px}.account-footnote{font-size:11px}}
+\n/* Tactile feedback for the room invitation copy button */
+.room-copy-btn{position:relative;box-shadow:0 4px 0 #59476b,0 7px 14px #0004;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.room-copy-btn:active,.room-copy-btn.pressed{transform:translateY(3px) scale(.985);box-shadow:0 1px 0 #59476b,inset 0 3px 7px #0003}
+.room-copy-btn.copied{border-color:#83c995;color:#b8edc4;background:#183124;box-shadow:0 3px 0 #315f40}
+/* Dashboard service action priority and tactile copy feedback */
+.service-start{margin:14px 0 16px;padding:18px 16px;border-color:#d8b56b;box-shadow:0 8px 24px #0004}
+.service-start h3{text-align:center;font-size:20px}
+.service-start .hint{text-align:center;font-size:13px;margin:5px 0 10px}
+.service-start button{min-height:56px;font-size:17px}
+.personal-linkbox{margin-top:24px;opacity:.92}
+.copy-link-btn{position:relative;box-shadow:0 5px 0 #8d682e,0 8px 16px #0005;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.copy-link-btn:active,.copy-link-btn.pressed{transform:translateY(4px) scale(.985);box-shadow:0 1px 0 #8d682e,inset 0 3px 8px #0003;filter:brightness(.96)}
+.copy-link-btn.copied{background:linear-gradient(135deg,#c9e8c8,#76ad82);color:#102116;box-shadow:0 3px 0 #477a53}
+@media(max-width:600px){.service-start{margin:12px 0 14px;padding:17px 13px}.service-start h3{font-size:19px}.service-start button{min-height:60px;font-size:17px}.personal-linkbox{margin-top:22px}}
+/* Mobile viewport hardening */
+@media screen and (max-width: 600px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  main{width:100%;max-width:100%;padding-left:14px;padding-right:14px}
+  .hero{width:100%;max-width:100%;overflow-wrap:anywhere}
+  .actions{width:100%;padding:0;gap:10px}
+  .actions button{width:100%;min-width:0}
+  .features{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;gap:10px;margin-top:28px}
+  .feature{width:100%;min-width:0}
+  .panel{width:100%;max-width:100%;min-width:0}
+  .field input,.field textarea{min-width:0;max-width:100%}
+  .linkurl{overflow-wrap:anywhere;word-break:break-word}
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 35%, #30203d 0%, #171222 48%, #0d0a13 100%);
-  color: #fff;
-  font-family: 'Kanit', sans-serif;
-  overflow-x: hidden;
-}
-
-header {
-  padding: 22px 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #ffffff12;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: 600;
-  letter-spacing: 5px;
-  color: var(--gold-light);
-}
-
-.logo span {
-  color: white;
-  font-weight: 300;
-}
-
-.status {
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-main {
-  max-width: 1000px;
-  margin: auto;
-  padding: 65px 20px 45px;
-  text-align: center;
-}
-
-.eyebrow {
-  color: var(--gold);
-  letter-spacing: 5px;
-  font-size: 12px;
-  margin-bottom: 16px;
-}
-
-h1 {
-  font-size: clamp(38px, 8vw, 66px);
-  font-weight: 400;
-  letter-spacing: 5px;
-  color: var(--gold-light);
-}
-
-.subtitle {
-  color: #c2b5ce;
-  font-size: 15px;
-  font-weight: 300;
-  margin-top: 12px;
-}
-
-.deck {
-  width: 155px;
-  height: 245px;
-  margin: 48px auto 40px;
-  position: relative;
-  perspective: 800px;
-}
-
-.card {
-  position: absolute;
-  width: 125px;
-  height: 205px;
-  left: 15px;
-  top: 20px;
-  border: 1px solid var(--gold);
-  border-radius: 9px;
-  background: linear-gradient(145deg,#493253,#171020 75%);
-  box-shadow: 0 15px 40px #0009;
-}
-
-.card:nth-child(1) { transform: rotate(-18deg) translateX(-22px); }
-.card:nth-child(2) { transform: rotate(12deg) translateX(17px); }
-.card:nth-child(3) { transform: rotate(-3deg); }
-
-.card-inner {
-  position: absolute;
-  inset: 9px;
-  border: 1px solid #d8b56b88;
-  border-radius: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 48px;
-  color: var(--gold);
-}
-
-.card-inner::before {
-  content: "✧";
-  position: absolute;
-  font-size: 85px;
-  opacity: .22;
-}
-
-.card-inner span {
-  z-index: 1;
-}
-
-.actions {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 28px;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border-radius: 7px;
-  padding: 13px 28px;
-  font-size: 15px;
-  transition: .2s;
-}
-
-.primary {
-  background: linear-gradient(135deg,#f1d99b,#b58b42);
-  color: #21172a;
-  border: none;
-  font-weight: 600;
-}
-
-.secondary {
-  background: transparent;
-  color: var(--gold-light);
-  border: 1px solid #b99555;
-}
-
-button:hover {
-  transform: translateY(-3px);
-  filter: brightness(1.12);
-}
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 15px;
-  margin-top: 75px;
-}
-
-.feature {
-  background: #ffffff08;
-  border: 1px solid #ffffff14;
-  border-radius: 12px;
-  padding: 23px 12px;
-}
-
-.feature .icon {
-  font-size: 27px;
-  margin-bottom: 10px;
-}
-
-.feature h3 {
-  color: var(--gold-light);
-  font-size: 15px;
-  font-weight: 400;
-}
-
-.feature p {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 6px;
-  font-weight: 300;
-}
-
-footer {
-  text-align: center;
-  padding: 25px 10px;
-  border-top: 1px solid #ffffff12;
-  color: #80758d;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #000b;
-  z-index: 10;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.modal.show {
-  display: flex;
-}
-
-.modal-content {
-  width: 100%;
-  max-width: 390px;
-  background: #21192d;
-  border: 1px solid var(--gold);
-  border-radius: 15px;
-  padding: 30px 22px;
-  text-align: center;
-}
-
-.modal-content h2 {
-  color: var(--gold-light);
-  font-weight: 400;
-  margin-bottom: 12px;
-}
-
-.modal-content p {
-  color: #c3b8ce;
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.modal-content input {
-  width: 100%;
-  margin: 20px 0 12px;
-  padding: 13px;
-  border: 1px solid #a88b58;
-  border-radius: 7px;
-  background: #120e1b;
-  color: white;
-  font: inherit;
-  text-align: center;
-}
-
-.close {
-  margin-top: 12px;
-  background: transparent;
-  border: none;
-  color: #b8a9c2;
-}
-
-@media(max-width:600px) {
-  header { padding: 18px 20px; }
-  .logo { font-size: 20px; }
-  main { padding-top: 48px; }
-  .features { grid-template-columns: 1fr; gap: 10px; margin-top: 50px; }
-  .feature { padding: 17px; }
-  .actions { flex-direction: column; padding: 0 15px; }
-  .actions button { width: 100%; }
-}
+.game-room.active{display:block!important;position:fixed;inset:0;z-index:1000;background:#020b08;overflow:hidden;padding:0;margin:0;width:100vw;height:100dvh;max-width:none}
+body:has(.game-room.active){overflow:hidden}body:has(.game-room.active)>header,body:has(.game-room.active)>footer{display:none}body:has(.game-room.active)>main{width:100%;max-width:none;margin:0;padding:0}
+.game-topbar{position:absolute;z-index:5;top:12px;left:18px;right:18px;display:flex;justify-content:space-between;color:#e9d08d;letter-spacing:3px;font-size:13px;text-shadow:0 2px 8px #000}.game-waiting{position:absolute;z-index:5;top:54px;left:0;right:0;text-align:center;color:#d8cba9;font-size:13px}.shuffle-fullscreen{position:absolute;inset:0;z-index:1;background:#020b08}.shuffle-fullscreen iframe{width:100%;height:100%;border:0;display:block;position:absolute;inset:0}.game-controls{position:absolute;z-index:8;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100% - 28px));padding:16px;border:1px solid #b89551;border-radius:16px;background:#06130feF;backdrop-filter:blur(12px);box-shadow:0 10px 40px #0009}.game-prompt{text-align:center;color:#f4dfab;margin-bottom:10px}.game-controls .hand-options{margin:0 0 10px;gap:8px}.game-controls .hand-option{padding:10px 8px}.game-controls .hand-option small{font-size:10px}.game-controls .hand-option b{font-size:14px}.game-controls .hand-option .hand{font-size:23px}.game-controls .wide{margin-top:0}.game-controls .room-note{margin-top:8px}.game-controls.hidden,.game-waiting.hidden{display:none}
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="logo">TARO<span>22</span></div>
-  <div class="status">TAROT READING PLATFORM</div>
-</header>
-
+<header><button class="logo logo-home" type="button" onclick="goHome()" aria-label="กลับหน้าแรก">TARO<span>22</span></button><div class="header-right"><div class="status">TAROT READING PLATFORM</div><button id="headerAccountBtn" class="header-signup" onclick="handleHeaderAccount()">สมัครแม่หมอ</button></div></header>
 <main>
-  <div class="eyebrow">✧ THE ART OF TAROT ✧</div>
-
-  <h1>TARO22</h1>
-
-  <p class="subtitle">
-    Discover the story written in the cards.
-  </p>
-
-  <div class="deck">
-    <div class="card"><div class="card-inner"><span>✧</span></div></div>
-    <div class="card"><div class="card-inner"><span>☾</span></div></div>
-    <div class="card"><div class="card-inner"><span>✦</span></div></div>
-  </div>
-
-  <div class="actions">
-    <button class="primary" onclick="openModal('customer')">
-      เข้าร่วมดูดวง
-    </button>
-
-    <button class="secondary" onclick="openModal('mother')">
-      สำหรับแม่หมอ
-    </button>
-  </div>
-
-  <section class="features">
-    <div class="feature">
-      <div class="icon">✧</div>
-      <h3>22 Major Arcana</h3>
-      <p>ไพ่ยิปซี 22 ใบ</p>
-    </div>
-
-    <div class="feature">
-      <div class="icon">♧</div>
-      <h3>Interactive Reading</h3>
-      <p>เลือกไพ่ด้วยตัวเอง</p>
-    </div>
-
-    <div class="feature">
-      <div class="icon">☾</div>
-      <h3>Live Experience</h3>
-      <p>ดูดวงร่วมกันแบบออนไลน์</p>
-    </div>
-  </section>
-</main>
-
-<footer>
-  TARO22 · THE JOURNEY OF YOUR CARDS
-</footer>
-
-<div class="modal" id="modal">
-  <div class="modal-content">
-    <h2 id="modalTitle">TARO22</h2>
-    <p id="modalText"></p>
-    <input id="roomCode" placeholder="กรอกรหัสห้องดูดวง"
-      style="display:none">
-    <button class="primary" id="modalAction" onclick="modalAction()">
-      ตกลง
-    </button>
-    <br>
-    <button class="close" onclick="closeModal()">ปิดหน้าต่าง</button>
-  </div>
-</div>
-
+<section id="home" class="view active"><div class="hero"><div class="eyebrow">THE JOURNEY OF YOUR CARDS</div><h1>TARO22 แพลตฟอร์มดูดวงไพ่ทาโรต์ออนไลน์</h1><p class="subtitle">ประสบการณ์ดูดวงยุคใหม่ ไม่ต้องเจอตัวเป็น ๆ ก็เห็นไพ่ใบเดียวกัน</p><p class="hero-description">เปิดไพ่พร้อมกัน เห็นพร้อมกัน แบบเรียลไทม์ แม้อยู่คนละสถานที่</p><div class="deck" aria-hidden="true"><div class="card">✧</div><div class="card">☾</div><div class="card">✦</div></div><div class="actions"><button class="primary" onclick="showView('customer')">เข้าร่วมดูดวง</button><button class="secondary login-button" onclick="showView('login')">เข้าสู่ระบบแม่หมอ</button></div></div><section class="features"><div class="feature">✧<b>เห็นไพ่พร้อมกัน</b><small>แม่หมอและผู้รับคำปรึกษาเห็นไพ่ใบเดียวกันแบบเรียลไทม์</small></div><div class="feature">♧<b>ไม่ต้องเดินทาง</b><small>เข้าร่วมห้องดูดวงออนไลน์ได้จากทุกที่</small></div><div class="feature">☾<b>ไพ่ 22 ใบ</b><small>สัมผัสประสบการณ์อ่านไพ่ Major Arcana</small></div></section></section>
+<section id="signup" class="view"><button class="quiet back" onclick="showView('home')">← กลับหน้าแรก</button><div class="panel"><h2>สมัครเป็นแม่หมอ</h2><p class="intro">สร้างบัญชีเพื่อเริ่มต้นพื้นที่ดูดวงของคุณ</p><div class="steps"><span class="step current">1. สร้างบัญชี</span><span class="step">2. โปรไฟล์</span></div><form id="signupForm"><div class="field"><label>เบอร์โทรศัพท์ <span class="required">*</span></label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="08X-XXX-XXXX" required></div><div class="field"><label>ตั้งรหัสผ่าน <span class="required">*</span></label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="อย่างน้อย 8 ตัวอักษร" required></div><div class="field"><label>ยืนยันรหัสผ่าน <span class="required">*</span></label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="กรอกรหัสผ่านอีกครั้ง" required></div><div class="error" id="signupError"></div><button class="primary wide" type="submit">ดำเนินการต่อ</button></form><p class="hint">มีบัญชีแล้ว? เข้าสู่ระบบได้จากหน้าแรก</p></div></section>
+<section id="login" class="view"><button class="quiet back" onclick="showView('home')">← กลับหน้าแรก</button><div class="panel"><h2>เข้าสู่ระบบแม่หมอ</h2><p class="intro">ใช้เบอร์โทรศัพท์และรหัสผ่านที่สมัครไว้</p><form id="loginForm"><div class="field"><label>เบอร์โทรศัพท์</label><input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel" required></div><div class="field"><label>รหัสผ่าน</label><input id="loginPassword" type="password" autocomplete="current-password" required></div><div class="error" id="loginError"></div><button class="primary wide" type="submit">เข้าสู่ระบบ</button></form><p class="hint">หากลืมรหัสผ่าน ขณะนี้ยังไม่มีระบบกู้คืนอัตโนมัติ</p></div></section>
+<section id="profile" class="view"><button class="quiet back" onclick="showView('signup')">← กลับ</button><div class="panel"><h2>ข้อมูลแม่หมอ</h2><p class="intro">กรอกข้อมูลเพื่อให้ลูกค้ารู้จักคุณ</p><div class="steps"><span class="step">1. สร้างบัญชี</span><span class="step current">2. โปรไฟล์</span></div><form id="profileForm"><div class="photo" id="photoPreview">＋</div><div class="field"><label style="text-align:center">รูปโปรไฟล์</label><input id="photo" type="file" accept="image/*"></div><div class="field"><label>ชื่อที่แสดงต่อลูกค้า <span class="required">*</span></label><input id="displayName" maxlength="60" placeholder="เช่น แม่หมอมาลี" required></div><div class="field"><label>ชื่อเฉพาะสำหรับลิงก์ <span class="required">*</span></label><input id="slug" maxlength="30" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="เช่น mae-mali" required><div class="hint">ใช้ภาษาอังกฤษตัวพิมพ์เล็ก ตัวเลข และขีดกลาง ต้องไม่ซ้ำกับผู้อื่น</div><div id="slugStatus" class="slug-status" aria-live="polite">กรอกชื่อเพื่อเริ่มตรวจสอบ</div><div class="linkbox"><div class="hint">ตัวอย่างลิงก์ประจำตัว</div><div class="linkurl" id="previewUrl"></div></div><div class="notice">⚠️ กรุณาตรวจชื่อให้ถูกต้อง ชื่อนี้เลือกได้ครั้งเดียวและไม่สามารถแก้ไขได้ใน V1</div></div><div class="field"><label>แนะนำตัว</label><textarea id="bio" maxlength="500" placeholder="เล่าให้ลูกค้ารู้จักคุณ (ไม่บังคับ)"></textarea></div>
+<div class="divider"></div><h3 style="color:var(--light);font-weight:400">หมวดหมู่บริการ</h3>
+<div class="category-card"><label class="category-choice"><input id="serviceTarot22" type="checkbox" checked disabled><span><b>ไพ่ยิปซี 22 ใบ</b><small>Major Arcana · เปิดให้บริการใน TARO22 V1</small></span><em>พร้อมใช้งาน</em></label><p class="hint">หมวดหมู่อื่นจะเพิ่มได้ในอนาคต เมื่อระบบหลักพร้อมใช้งาน</p></div><div class="divider"></div><h3 style="color:var(--light);font-weight:400">ช่องทางติดต่อ</h3><div class="field"><label>เบอร์โทรศัพท์</label><input id="profilePhone" readonly></div><div class="field"><label>LINE ID</label><input id="line" placeholder="กรอก LINE ID (ไม่บังคับ)"></div><div class="field"><label>Facebook</label><input id="facebook" placeholder="วางลิงก์ Facebook (ไม่บังคับ)"></div><div class="field"><label>TikTok</label><input id="tiktok" placeholder="วางลิงก์ TikTok (ไม่บังคับ)"></div><div class="divider"></div><div class="field"><label>อีเมลสำหรับกู้คืนบัญชี <span class="optional">ไม่บังคับ</span></label><input id="email" type="email" placeholder="your@email.com"><div class="hint">อีเมลนี้ยังใช้กู้คืนไม่ได้จนกว่าจะมีระบบส่งลิงก์ยืนยันอีเมลในขั้นตอนถัดไป</div></div><div class="error" id="profileError"></div><button class="primary wide" type="submit">บันทึกโปรไฟล์แม่หมอ</button></form></div></section>
+<section id="dashboard" class="view"><div class="panel"><div class="success">✓ โปรไฟล์แม่หมอของคุณ</div><h2 id="welcomeName">โปรไฟล์แม่หมอ</h2><p class="intro">ข้อมูลที่ลูกค้าจะเห็นบนหน้าแม่หมอของคุณ</p><div class="profile-avatar" id="dashboardPhoto">✧</div><div class="work-card service-start"><h3>เริ่มให้บริการดูดวง</h3><p class="hint">สร้างห้องใหม่สำหรับลูกค้า เพื่อเริ่มดูไพ่ยิปซี Major Arcana 22 ใบ</p><button class="primary wide" id="createReadingRoomBtn" onclick="createReadingRoom()">＋ สร้างห้องดูไพ่ยิปซี 22 ใบ</button></div><div class="work-card" id="createdRoomCard" style="display:none"><div class="success">✓ สร้างห้องเรียบร้อยแล้ว</div><h3>รหัสห้องสำหรับลูกค้า</h3><div class="room-code" id="createdRoomCode" style="text-align:center;font-size:36px;letter-spacing:8px;margin:12px 0"></div><div class="linkbox"><div class="hint">ลิงก์สำหรับเข้าห้อง</div><div class="linkurl" id="createdRoomLink" style="word-break:break-all"></div><div class="link-actions"><button class="secondary room-copy-btn" id="createdRoomCopyBtn" type="button" onclick="copyCreatedRoomLink()">▣ คัดลอกลิงก์</button><button class="primary" type="button" onclick="shareCreatedRoomLink()">แชร์ห้อง</button></div></div><div class="notice" id="createdRoomStatus" aria-live="polite">กำลังรอลูกค้าเข้าร่วมห้อง...</div><button class="primary wide" id="enterSharedRoomBtn" type="button" style="display:none" onclick="enterSharedRoom()">✓ ลูกค้าได้เข้าร่วมแล้ว · เข้าสู่หน้าเกม</button></div><button class="secondary wide dashboard-settings-btn" type="button" onclick="showView('settings')">⚙ จัดการบัญชีและบริการ</button><button class="quiet wide" onclick="logout()">ออกจากระบบ</button><button class="quiet wide" onclick="showView('home')">กลับหน้าแรก</button><p class="hint" style="text-align:center">ข้อมูลโปรไฟล์บันทึกในบัญชีของคุณแล้ว</p></div></section>
+<section id="settings" class="view"><button class="quiet back" onclick="showView('dashboard')">← กลับหน้า Dashboard</button><div class="panel settings-panel"><div class="account-heading"><div class="account-kicker">YOUR TARO22 SPACE</div><h2>บัญชีและบริการ</h2><p class="intro">จัดการตัวตน ช่องทางรับเงิน และเครื่องมือให้บริการของคุณ</p></div>
+<div class="settings-group"><h3>บัญชีของฉัน</h3><div class="settings-grid">
+<button class="settings-tile" onclick="showView('profileSettings')"><span class="settings-icon">♙</span><b>โปรไฟล์แม่หมอ</b><small>ชื่อ รูปภาพ ประวัติ และช่องทางติดต่อ</small></button>
+<button class="settings-tile" onclick="openSetting('security')"><span class="settings-icon">⚿</span><b>ความปลอดภัย</b><small>รหัสผ่านและการเข้าสู่ระบบ</small><em>ตั้งค่าในขั้นถัดไป</em></button>
+</div></div>
+<div class="settings-group"><h3>บริการของฉัน</h3><div class="settings-grid">
+<button class="settings-tile" onclick="showView('paymentsSettings')"><span class="settings-icon">▤</span><b>บัญชีรับเงิน</b><small>ธนาคาร พร้อมเพย์ และ QR Code</small><em>เตรียมตั้งค่า</em></button>
+<button class="settings-tile" onclick="openSetting('pricing')"><span class="settings-icon">฿</span><b>ค่าบริการ</b><small>กำหนดราคาและรูปแบบบริการ</small><em>เตรียมตั้งค่า</em></button>
+<button class="settings-tile" onclick="showView('promoSettings')"><span class="settings-icon">↗</span><b>ลิงก์โปรโมตบริการ</b><small>ลิงก์ส่วนตัวและการแชร์ให้ลูกค้า</small></button>
+<button class="settings-tile featured" onclick="openSetting('room')"><span class="settings-icon">✧</span><b>ตั้งค่าหน้าห้องดูดวง</b><small>วิธีดู สกิล การแสดงผล และลูกเล่น</small><em>ปรับแต่งประสบการณ์ดูดวง</em></button>
+</div></div>
+<div class="settings-group"><h3>จัดการและปรับแต่ง</h3><div class="settings-grid">
+<button class="settings-tile" onclick="openSetting('history')"><span class="settings-icon">◷</span><b>ประวัติการดูดวง</b><small>ห้องที่ผ่านมาและประวัติการให้บริการ</small><em>เตรียมตั้งค่า</em></button>
+<button class="settings-tile" onclick="openSetting('notifications')"><span class="settings-icon">♧</span><b>การแจ้งเตือน</b><small>ลูกค้าเข้าห้องและข่าวสาร</small><em>เตรียมตั้งค่า</em></button>
+<button class="settings-tile" onclick="openSetting('shop')"><span class="settings-icon">◇</span><b>ร้านค้าลูกเล่น</b><small>ธีม ไพ่ เอฟเฟกต์ และเสียง</small><em>เตรียมร้านค้า</em></button>
+<button class="settings-tile" onclick="showView('aboutTaro')"><span class="settings-icon">✦</span><b>เกี่ยวกับ TARO22</b><small>แนวคิด แพลตฟอร์ม และการสนับสนุน</small></button>
+</div></div>
+<div class="account-footnote">ค่าดูดวงเป็นรายได้ของแม่หมอโดยตรง TARO22 ไม่หักส่วนแบ่งจากค่าบริการของคุณ</div>
+</div></section>
+<section id="aboutTaro" class="view"><button class="quiet back" onclick="showView('settings')">← กลับบัญชีและบริการ</button><div class="panel about-panel"><div class="account-kicker">ABOUT THE PLATFORM</div><h2>เกี่ยวกับ TARO22</h2><p class="intro">พื้นที่ดูดวงออนไลน์ที่ช่วยให้แม่หมอสร้างประสบการณ์การอ่านไพ่ในแบบของตัวเอง</p><div class="about-block"><b>ค่าดูดวงเป็นของแม่หมอ</b><p>ลูกค้าชำระค่าบริการให้แม่หมอโดยตรง TARO22 ไม่หักส่วนแบ่งจากค่าดูดวง</p></div><div class="about-block"><b>บริการของ TARO22 แยกจากค่าดูดวง</b><p>แพลตฟอร์มจะพัฒนาบริการและเครื่องมือเพิ่มเติม โดยแยกรายได้ของ TARO22 ออกจากรายได้ของแม่หมออย่างชัดเจน</p></div><div class="about-support"><div class="settings-icon">✦</div><b>ร่วมสนับสนุน TARO22</b><p>การสนับสนุนแพลตฟอร์มเป็นความสมัครใจ ไม่เกี่ยวข้องกับค่าดูดวง และไม่มีผลต่อการชำระเงินให้แม่หมอ</p><span>ช่องทางสนับสนุนจะเปิดให้ใช้งานเมื่อพร้อม</span></div></div></section>
+<section id="profileSettings" class="view"><button class="quiet back" onclick="showView('settings')">← กลับเมนูจัดการบัญชี</button><div class="panel"><h2>แก้ไขโปรไฟล์</h2><p class="intro">ข้อมูลที่ลูกค้าจะเห็นบนหน้าแม่หมอของคุณ</p><div class="profile-avatar" id="settingsPhoto">✧</div><div class="profile-list" id="profileList"></div></div></section>
+<section id="promoSettings" class="view"><button class="quiet back" onclick="showView('settings')">← กลับเมนูจัดการบัญชี</button><div class="panel"><h2>ลิงก์โปรโมตบริการ</h2><p class="intro">แชร์ลิงก์นี้เพื่อให้ลูกค้ารู้จักและเข้าถึงหน้าบริการของคุณ</p><div class="linkbox personal-linkbox"><div class="hint">ลิงก์โปรโมตบริการของคุณ</div><div class="linkurl" id="dashboardUrl"></div><div class="link-actions"><button class="primary copy-link-btn" id="dashboardCopyBtn" onclick="copyLink()">▣ คัดลอกลิงก์</button><button class="secondary" onclick="shareLink()">↗ แชร์ลิงก์</button></div><div class="hint" id="shareStatus" aria-live="polite"></div></div><div class="notice">ในระยะถัดไป เราจะเพิ่มสถิติผู้เข้าชมและการติดตามลูกค้าที่มาจากลิงก์นี้</div></div></section>
+<section id="paymentsSettings" class="view"><button class="quiet back" onclick="showView('settings')">← กลับบัญชีและบริการ</button><div class="panel payment-panel"><h2>บัญชีรับเงินของแม่หมอ</h2><p class="intro">กำหนดช่องทางให้ลูกค้าชำระค่าดูดวงเข้าบัญชีของคุณโดยตรง</p><div class="notice">ค่าดูดวงเป็นรายได้ของแม่หมอทั้งหมด TARO22 ไม่หักส่วนแบ่ง และข้อมูลนี้ใช้สำหรับรับชำระค่าบริการของคุณเท่านั้น</div><form id="paymentSettingsForm"><div class="payment-section"><h3>บัญชีธนาคาร</h3><div class="field"><label for="paymentBankName">ธนาคาร</label><select id="paymentBankName"><option value="">เลือกธนาคาร</option><option>ธนาคารกรุงเทพ</option><option>ธนาคารกสิกรไทย</option><option>ธนาคารกรุงไทย</option><option>ธนาคารไทยพาณิชย์</option><option>ธนาคารกรุงศรีอยุธยา</option><option>ธนาคารทหารไทยธนชาต</option><option>ธนาคารออมสิน</option><option>ธนาคาร ธ.ก.ส.</option><option>ธนาคารยูโอบี</option><option>ธนาคารซีไอเอ็มบี ไทย</option><option>ธนาคารเกียรตินาคินภัทร</option><option>ธนาคารอื่น ๆ</option></select></div><div class="field"><label for="paymentAccountName">ชื่อบัญชี</label><input id="paymentAccountName" maxlength="120" autocomplete="name" placeholder="ชื่อ-นามสกุลเจ้าของบัญชี"></div><div class="field"><label for="paymentAccountNumber">เลขบัญชี</label><input id="paymentAccountNumber" inputmode="numeric" maxlength="40" autocomplete="off" placeholder="กรอกเลขบัญชีธนาคาร"></div></div><div class="divider"></div><div class="payment-section"><h3>พร้อมเพย์</h3><div class="field"><label for="paymentPromptpay">หมายเลขพร้อมเพย์</label><input id="paymentPromptpay" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="เบอร์โทรศัพท์หรือเลขประจำตัวที่ผูกพร้อมเพย์"><div class="hint">กรอกเฉพาะหมายเลขที่ผูกพร้อมเพย์และใช้รับเงินได้จริง</div></div></div><div class="divider"></div><div class="payment-section"><h3>QR Code รับเงิน</h3><p class="hint">อัปโหลดภาพ QR Code สำหรับรับเงิน JPG, PNG หรือ WEBP ขนาดไม่เกิน 3 MB</p><div id="paymentQrPreview" class="payment-qr-preview">ยังไม่มีภาพ QR Code</div><div class="field"><label for="paymentQrFile">เลือกรูป QR Code</label><input id="paymentQrFile" type="file" accept="image/jpeg,image/png,image/webp"></div><button class="secondary wide" id="paymentQrUploadBtn" type="button" onclick="uploadPaymentQr()">อัปโหลดภาพ QR Code</button><div class="hint" id="paymentQrStatus" aria-live="polite"></div></div><div class="divider"></div><div class="payment-section"><h3>คำแนะนำการชำระเงิน</h3><div class="field"><label for="paymentInstructions">ข้อความแจ้งลูกค้า</label><textarea id="paymentInstructions" maxlength="500" placeholder="เช่น โอนเงินแล้วส่งสลิปทาง LINE เพื่อยืนยันการชำระเงิน"></textarea><div class="hint">ไม่เกิน 500 ตัวอักษร</div></div></div><div class="error" id="paymentSettingsError" aria-live="polite"></div><div class="success" id="paymentSettingsSuccess" aria-live="polite"></div><button class="primary wide" id="savePaymentSettingsBtn" type="submit">บันทึกบัญชีรับเงิน</button></form></div></section>
+<section id="settingDetail" class="view"><button class="quiet back" onclick="showView('settings')">← กลับเมนูจัดการบัญชี</button><div class="panel"><h2 id="settingDetailTitle">ตั้งค่า</h2><p class="intro" id="settingDetailIntro"></p><div id="settingDetailContent"></div></div></section>
+<section id="room" class="view game-room"><div class="game-topbar"><span>TARO22</span><span id="roomCodeDisplay"></span></div><div id="gameWaiting" class="game-waiting">กำลังรอผู้เล่นเข้าร่วมห้อง...</div><div id="gameHostStatus" class="game-controls" style="display:none;text-align:center"><div class="game-prompt">ลูกค้าเข้าร่วมห้องแล้ว</div><div id="hostGameStatus" class="room-note">กำลังรอลูกค้าเลือกมือและเริ่มสับไพ่</div></div><div id="gameControls" class="game-controls"><div class="game-prompt">เลือกมือที่ต้องการสับไพ่</div><div class="hand-options"><button type="button" class="hand-option" id="handLeft" aria-pressed="false" onclick="selectShuffleHand('left')"><span class="hand">🤚</span><b>มือซ้าย</b><small>สับไพ่เต็มรูปแบบ</small><span class="method">FULL RITUAL</span></button><button type="button" class="hand-option" id="handRight" aria-pressed="false" onclick="selectShuffleHand('right')"><span class="hand">🖐️</span><b>มือขวา</b><small>สับไพ่แบบริฟเฟิล</small><span class="method">RIFFLE CASCADE</span></button></div><button id="startShuffleBtn" class="primary wide" type="button" onclick="startCustomerShuffle()" disabled>✧ เริ่มสับไพ่</button><div id="shuffleStatus" class="room-note" aria-live="polite">รอเลือกมือและเริ่มสับไพ่</div></div><div id="shuffleExperience" class="shuffle-fullscreen"><iframe id="shuffleFrame" title="เกมสับไพ่ TARO22" src="/shuffle.html" allow="autoplay"></iframe></div></section><section id="customer" class="view"><button class="quiet back" onclick="showView('home')">← กลับหน้าแรก</button><div class="panel"><h2>เข้าร่วมเกม TARO22</h2><p class="intro">กรอกข้อมูลเพื่อเข้าสู่ห้องดูไพ่</p><form id="customerJoinForm"><div class="field" id="customerRoomCodeField"><label>รหัสห้อง 4 หลัก</label><input id="customerRoomCode" inputmode="numeric" maxlength="4" placeholder="กรอกรหัสจากแม่หมอ"></div><div class="field"><label>ชื่อที่ใช้ในห้อง <span class="required">*</span></label><input id="customerName" maxlength="60" autocomplete="name" placeholder="ชื่อของคุณ" required></div><div class="field"><label>เบอร์โทรศัพท์ <span class="required">*</span></label><input id="customerPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="08X-XXX-XXXX" required></div><div class="error" id="customerJoinError" aria-live="polite"></div><p class="hint">ใช้ข้อมูลนี้เพื่อระบุตัวผู้เข้าร่วมในห้องดูดวงเท่านั้น</p><button class="primary wide" type="submit">เข้าร่วมและเปิดเกม</button></form></div></section>
+</main><footer class="footer">TARO22 · THE JOURNEY OF YOUR CARDS · ประสบการณ์ดูดวงยุคใหม่</footer>
 <script>
-let currentMode = '';
+const views=['home','signup','login','profile','dashboard','settings','profileSettings','promoSettings','settingDetail','aboutTaro','paymentsSettings','customer','room'];let draft={};let profile={};let motherLoggedIn=false;
+function updateHeaderAccount(){const b=document.getElementById('headerAccountBtn');if(!b)return;b.textContent=motherLoggedIn?'เข้าโปรไฟล์':'สมัครแม่หมอ'}
+function handleHeaderAccount(){if(motherLoggedIn)showView(profile&&profile.slug?'dashboard':'profile');else showView('signup')}
+function goHome(){showView('home')}let photoData='';let photoFile=null;let slugCheckVersion=0;let slugCheckTimer=null;
+function showView(id){views.forEach(v=>document.getElementById(v).classList.toggle('active',v===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='paymentsSettings')loadPaymentSettings();if(id==='profile'){document.getElementById('profilePhone').value=draft.phone||'';updatePreview()}if(id==='profileSettings'&&profile){document.getElementById('settingsPhoto').innerHTML=profile.photo?'<img alt="รูปโปรไฟล์" src="'+profile.photo+'">':'✧'}updateHeaderAccount()}
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('loginError');err.textContent='กำลังเข้าสู่ระบบ...';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({phone:document.getElementById('loginPhone').value,password:document.getElementById('loginPassword').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'เข้าสู่ระบบไม่สำเร็จ');motherLoggedIn=true;updateHeaderAccount();const q=await fetch('/api/profile',{credentials:'same-origin'});const pd=await q.json();if(!q.ok)throw Error(pd.error||'โหลดข้อมูลไม่สำเร็จ');if(!pd.profile){draft={phone:pd.phone_e164||document.getElementById('loginPhone').value};document.getElementById('displayName').value='';document.getElementById('slug').value='';document.getElementById('bio').value='';document.getElementById('line').value='';document.getElementById('facebook').value='';document.getElementById('tiktok').value='';document.getElementById('email').value='';document.getElementById('profileError').textContent='บัญชีเข้าสู่ระบบแล้ว กรุณากรอกข้อมูลเพื่อสร้างโปรไฟล์แม่หมอ';showView('profile');return}const v=pd.profile;profile={name:v.display_name,slug:v.slug,phone:v.phone_e164,bio:v.bio||'',line:v.line_id||'',facebook:v.facebook_url||'',tiktok:v.tiktok_url||'',email:v.recovery_email||'',photo:v.avatar_url||''};renderProfile();err.textContent='';showView('dashboard')}catch(x){err.textContent=x.message}});
+document.getElementById('signupForm').addEventListener('submit',async e=>{e.preventDefault();const phone=document.getElementById('phone').value;const p=document.getElementById('password').value;const c=document.getElementById('confirmPassword').value;const err=document.getElementById('signupError');if(p!==c){err.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน';return}err.textContent='กำลังสร้างบัญชี...';try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({phone,password:p})});const d=await r.json();if(!r.ok)throw Error(d.error||'สมัครไม่สำเร็จ');motherLoggedIn=true;updateHeaderAccount();draft={phone};document.getElementById('password').value='';document.getElementById('confirmPassword').value='';err.textContent='';showView('profile')}catch(x){err.textContent=x.message}});
+function slugify(v){return v.toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/-{2,}/g,'-').replace(/^-|-$/g,'')}
+async function checkSlugAvailability(value){
+ const slug=String(value||'').trim();const version=++slugCheckVersion;const status=document.getElementById('slugStatus');const input=document.getElementById('slug');
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>30){status.className='slug-status unavailable';status.textContent='✕ ใช้ไม่ได้ — ต้องยาว 3–30 ตัว ใช้ a-z, 0-9 หรือขีดกลาง';return false}
+ status.className='slug-status checking';status.textContent='กำลังตรวจสอบกับฐานข้อมูล...';
+ try{
+  const r=await fetch('/api/check-slug?slug='+encodeURIComponent(slug),{cache:'no-store'});
+  const d=await r.json();
+  if(version!==slugCheckVersion)return false;
+  if(!r.ok||d.check_error)throw Error(d.error||'ตรวจสอบไม่ได้');
+  if(d.available){status.className='slug-status available';status.textContent='✓ ชื่อนี้ว่าง สามารถใช้งานได้';return true}
+  status.className='slug-status unavailable';status.textContent='✕ ชื่อนี้ถูกใช้แล้ว หรือรูปแบบไม่ถูกต้อง';return false;
+ }catch(e){
+  if(version===slugCheckVersion){status.className='slug-status unavailable';status.textContent='✕ '+(e.message||'ตรวจสอบฐานข้อมูลไม่สำเร็จ')}
+  return false;
+ }
+}
+document.getElementById('slug').addEventListener('input',e=>{
+ e.target.value=slugify(e.target.value);updatePreview();slugCheckVersion++;clearTimeout(slugCheckTimer);
+ const status=document.getElementById('slugStatus');status.className='slug-status checking';status.textContent='กำลังรอตรวจสอบ...';
+ const value=e.target.value;slugCheckTimer=setTimeout(()=>checkSlugAvailability(value),400);
+});
+function currentBase(){return window.location.origin+'/'}
+function updatePreview(){const slug=document.getElementById('slug').value||'your-name';document.getElementById('previewUrl').textContent=currentBase()+slug}
+document.getElementById('photo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)){alert('รองรับไฟล์ JPG, PNG และ WEBP เท่านั้น');e.target.value='';return}if(f.size>3*1024*1024){alert('กรุณาเลือกรูปขนาดไม่เกิน 3 MB');e.target.value='';return}photoFile=f;photoData=URL.createObjectURL(f);document.getElementById('photoPreview').innerHTML='<img alt="รูปโปรไฟล์ตัวอย่าง" src="'+photoData+'">'});
+document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const slug=document.getElementById('slug').value;const err=document.getElementById('profileError');if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length<3){err.textContent='กรุณาตั้งชื่อลิงก์อย่างน้อย 3 ตัว เป็นภาษาอังกฤษตัวเล็ก ตัวเลข หรือขีดกลาง';return}clearTimeout(slugCheckTimer);const slugAvailable=await checkSlugAvailability(slug);if(!slugAvailable){err.textContent='ยังบันทึกไม่ได้ กรุณาเลือกชื่อลิงก์ที่ว่างและตรวจสอบผ่านก่อน';return}profile={name:document.getElementById('displayName').value.trim(),slug,phone:draft.phone,bio:document.getElementById('bio').value.trim(),line:document.getElementById('line').value.trim(),facebook:document.getElementById('facebook').value.trim(),tiktok:document.getElementById('tiktok').value.trim(),email:document.getElementById('email').value.trim(),photo:photoData};if(!profile.name){err.textContent='กรุณากรอกชื่อที่แสดงต่อลูกค้า';return}err.textContent='กำลังบันทึกโปรไฟล์...';try{const digits=String(draft.phone||'').replace(/[^0-9]/g,'');const phone_e164=digits.length===10&&digits.startsWith('0')?'+66'+digits.slice(1):'+66'+digits;const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({phone_e164,display_name:profile.name,slug:profile.slug,bio:profile.bio,line_id:profile.line,facebook_url:profile.facebook,tiktok_url:profile.tiktok,recovery_email:profile.email})});const d=await r.json();if(!r.ok)throw Error(d.error||'บันทึกโปรไฟล์ไม่สำเร็จ');profile.phone=d.profile.phone_e164;if(photoFile){profile.photo=await uploadAvatar(photoFile);photoFile=null}err.textContent='';renderProfile();showView('dashboard')}catch(x){err.textContent=x.message}});
 
-function openModal(mode) {
-  currentMode = mode;
-  const modal = document.getElementById('modal');
-  const title = document.getElementById('modalTitle');
-  const text = document.getElementById('modalText');
-  const code = document.getElementById('roomCode');
-  const action = document.getElementById('modalAction');
-
-  modal.classList.add('show');
-
-  if (mode === 'customer') {
-    title.textContent = 'เข้าร่วมดูดวง';
-    text.textContent = 'กรอกรหัสห้องที่ได้รับจากแม่หมอ';
-    code.style.display = 'block';
-    action.textContent = 'เข้าร่วมห้อง';
-  } else {
-    title.textContent = 'สำหรับแม่หมอ';
-    text.textContent = 'ระบบควบคุมการดูดวงจะเปิดใช้งานหลังจากตั้งค่าห้องและสิทธิ์ผู้ดูแลเสร็จสมบูรณ์';
-    code.style.display = 'none';
-    action.textContent = 'รับทราบ';
+async function uploadAvatar(file){
+ const form=new FormData();form.append('avatar',file);
+ const r=await fetch('/api/avatar',{method:'POST',credentials:'same-origin',body:form});
+ const d=await r.json();if(!r.ok)throw Error(d.error||'อัปโหลดรูปไม่สำเร็จ');return d.avatar_url;
+}
+let activeRoomCode='',activeRoomLink='',selectedShuffleHand='',shuffleFrameReady=false,shuffleStartPending=false;
+function selectShuffleHand(hand){
+ selectedShuffleHand=hand;
+ const start=document.getElementById("startShuffleBtn");if(start)start.disabled=false;
+ const left=document.getElementById('handLeft'),right=document.getElementById('handRight');
+ left.classList.toggle('selected',hand==='left');right.classList.toggle('selected',hand==='right');
+ left.setAttribute('aria-pressed',String(hand==='left'));right.setAttribute('aria-pressed',String(hand==='right'));
+ const status=document.getElementById('handChoiceStatus')||document.getElementById('shuffleStatus');
+ if(status)status.textContent=hand==='left'?'คุณเลือกสับไพ่ด้วยมือซ้าย · FULL RITUAL':'คุณเลือกสับไพ่ด้วยมือขวา · RIFFLE CASCADE';
+}
+function sendShuffleCommand(){
+ const frame=document.getElementById("shuffleFrame");
+ if(!frame||!frame.contentWindow){document.getElementById("shuffleStatus").textContent="ไม่พบหน้าเกมสับไพ่ กรุณารีเฟรช";document.getElementById("startShuffleBtn").disabled=false;return;}
+ const mode=selectedShuffleHand==="left"?"ritual":"riffle";
+ document.getElementById("gameControls").style.display="none";
+ document.getElementById("gameWaiting").classList.add("hidden");
+ document.getElementById("shuffleExperience").style.display="block";
+ document.getElementById("shuffleExperience").style.zIndex="6";
+ document.getElementById("shuffleStatus").textContent="กำลังสับไพ่...";
+ frame.contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);
+}
+function startCustomerShuffle(){
+ if(!selectedShuffleHand)return;
+ document.getElementById("shuffleExperience").style.display="block";
+ document.getElementById("startShuffleBtn").disabled=true;
+ document.getElementById("shuffleStatus").textContent="กำลังเตรียมสำรับไพ่...";
+ const frame=document.getElementById("shuffleFrame");
+ if(shuffleFrameReady)sendShuffleCommand();
+ else{
+  shuffleStartPending=true;
+  document.getElementById("shuffleStatus").textContent="กำลังเปิดสำรับไพ่...";
+  if(frame.dataset.loaded==="true"){shuffleFrameReady=true;shuffleStartPending=false;sendShuffleCommand();}
+ }
+}
+function onShuffleFrameLoad(){
+ const frame=document.getElementById("shuffleFrame");
+ frame.dataset.loaded="true";
+ shuffleFrameReady=true;
+ if(shuffleStartPending){shuffleStartPending=false;sendShuffleCommand();}
+}
+document.getElementById("shuffleFrame").addEventListener("load",onShuffleFrameLoad);
+window.addEventListener("message",e=>{
+ if(e.origin!==window.location.origin||!e.data||!String(e.data.type||"").startsWith("taro22-"))return;
+ if(e.data.type==="taro22-shuffle-ready"){shuffleFrameReady=true;if(shuffleStartPending){shuffleStartPending=false;const mode=selectedShuffleHand==="left"?"ritual":"riffle";document.getElementById("shuffleFrame").contentWindow.postMessage({type:"taro22-start-shuffle",mode},window.location.origin);}}
+ if(e.data.type==="taro22-shuffle-started")document.getElementById("shuffleStatus").textContent="ลูกค้ากำลังสับไพ่...";
+ if(e.data.type==="taro22-shuffle-complete"){document.getElementById("shuffleStatus").textContent="สับไพ่เสร็จแล้ว พร้อมไปยังขั้นตอนเลือกไพ่";document.getElementById("startShuffleBtn").disabled=false;document.getElementById("startShuffleBtn").textContent="สับไพ่อีกครั้ง";}
+});
+let hostRoomCode='',hostRoomPoll=null;
+async function createReadingRoom(){
+ const btn=document.getElementById('createReadingRoomBtn');
+ if(btn){btn.disabled=true;btn.textContent='กำลังสร้างห้อง...'}
+ try{
+  const r=await fetch('/api/rooms/create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:'tarot22'})});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'สร้างห้องไม่สำเร็จ');
+  hostRoomCode=String(d.room.room_code);
+  const link=window.location.origin+'/?room='+encodeURIComponent(hostRoomCode);
+  document.getElementById('createdRoomCode').textContent=hostRoomCode;
+  document.getElementById('createdRoomLink').textContent=link;
+  document.getElementById('createdRoomCard').style.display='block';
+  document.getElementById('createdRoomStatus').textContent='กำลังรอลูกค้าเข้าร่วมห้อง...';
+  document.getElementById('enterSharedRoomBtn').style.display='none';
+  document.getElementById('createdRoomCard').scrollIntoView({behavior:'smooth',block:'center'});
+  if(hostRoomPoll)clearInterval(hostRoomPoll);
+  checkHostRoomStatus();
+  hostRoomPoll=setInterval(checkHostRoomStatus,3000);
+ }catch(e){alert(e.message||'สร้างห้องไม่สำเร็จ กรุณาลองอีกครั้ง')}
+ finally{if(btn){btn.disabled=false;btn.textContent='＋ สร้างห้องดูไพ่ยิปซี 22 ใบ'}}
+}
+async function checkHostRoomStatus(){
+ if(!hostRoomCode)return;
+ try{
+  const r=await fetch('/api/rooms/status',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:hostRoomCode}),cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'ตรวจสอบสถานะห้องไม่สำเร็จ');
+  if(d.joined){
+   document.getElementById('createdRoomStatus').textContent='ลูกค้า '+(d.customer_name||'')+' เข้าร่วมห้องแล้ว · กำลังเปิดหน้าเกม';
+   if(hostRoomPoll){clearInterval(hostRoomPoll);hostRoomPoll=null;}
+   window.location.href='/shuffle-room.html?room='+encodeURIComponent(hostRoomCode)+'&host=1';
   }
+ }catch(e){document.getElementById('createdRoomStatus').textContent=e.message}
 }
-
-function closeModal() {
-  document.getElementById('modal').classList.remove('show');
+async function copyCreatedRoomLink(){const link=document.getElementById('createdRoomLink').textContent,btn=document.getElementById('createdRoomCopyBtn');try{await navigator.clipboard.writeText(link)}catch(e){const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}document.getElementById('createdRoomStatus').textContent='คัดลอกลิงก์แล้ว ส่งให้ลูกค้าได้เลย';if(btn){btn.classList.add('pressed','copied');btn.textContent='✓ คัดลอกแล้ว';setTimeout(()=>{btn.classList.remove('pressed','copied');btn.textContent='▣ คัดลอกลิงก์'},1500)}}
+async function shareCreatedRoomLink(){const link=document.getElementById('createdRoomLink').textContent;if(navigator.share){try{await navigator.share({title:'ห้องดูไพ่ TARO22',text:'เข้าร่วมห้องดูไพ่ TARO22',url:link})}catch(e){if(e.name!=='AbortError')copyCreatedRoomLink()}}else copyCreatedRoomLink()}
+function enterSharedRoom(customerName='ลูกค้า'){
+ if(!hostRoomCode)return;
+ activeRoomCode=hostRoomCode;
+ document.getElementById('roomCodeDisplay').textContent='ROOM '+hostRoomCode;
+ showView('room');
+ document.getElementById('gameWaiting').classList.add('hidden');
+ document.getElementById('gameControls').style.display='none';
+ document.getElementById('gameHostStatus').style.display='block';
+ document.getElementById('hostGameStatus').textContent=customerName+' เข้าร่วมห้องแล้ว · กำลังทำพิธีสับไพ่';
 }
+function extractRoomCodeFromUrl(){
+ const params=new URLSearchParams(window.location.search);
+ const candidates=[params.get('room'),params.get('code'),window.location.pathname.match(/(?:room|join)\/(\d{4})(?:\/|$)/)?.[1],window.location.hash.match(/(?:room|code)=?(\d{4})/)?.[1]];
+ for(const raw of candidates){if(!raw)continue;const digits=String(raw).match(/\d{4}/)?.[0];if(digits)return digits;}
+ return '';
+}
+function openRoomFromLink(){
+ const code=extractRoomCodeFromUrl();
+ if(!code)return false;
+ activeRoomCode=code;
+ const codeInput=document.getElementById('customerRoomCode');
+ codeInput.value=code;
+ document.getElementById('roomCodeDisplay').textContent='ROOM '+code;
+ document.getElementById('customerRoomCodeField').style.display='none';
+ const isHost=new URLSearchParams(window.location.search).get('host')==='1';
+ if(isHost){
+  showView('room');
+  document.getElementById('gameControls').classList.add('hidden');
+  document.getElementById('gameWaiting').classList.remove('hidden');
+  document.getElementById('gameWaiting').textContent='คุณคือแม่หมอ · กำลังรอลูกค้าเข้าร่วม';
+  return true;
+ }
+ showView('customer');
+ document.getElementById('customerJoinError').textContent='';
+ return true;
+}
+document.getElementById('customerRoomCode').addEventListener('input',e=>{
+ const code=e.target.value.replace(/\D/g,'').slice(0,4);
+ e.target.value=code;activeRoomCode=code;
+});
+document.getElementById('customerJoinForm').addEventListener('submit',async e=>{
+ e.preventDefault();const err=document.getElementById('customerJoinError');const btn=e.submitter;
+ activeRoomCode=extractRoomCodeFromUrl()||document.getElementById('customerRoomCode').value.replace(/\D/g,'').slice(0,4);document.getElementById('customerRoomCode').value=activeRoomCode;const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim();
+ if(!/^\d{4}$/.test(activeRoomCode)){err.textContent='กรุณากรอกรหัสห้อง 4 หลัก';return;}if(name.length<1){err.textContent='กรุณากรอกชื่อ';return;}
+ if(!/^0[0-9]{9}$/.test(phone.replace(/[-\s]/g,''))){err.textContent='กรุณากรอกเบอร์มือถือ 10 หลัก';return;}
+ btn.disabled=true;err.textContent='กำลังเข้าร่วมห้อง...';
+ try{const r=await fetch('/api/rooms/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:activeRoomCode,display_name:name,phone})});const d=await r.json();if(!r.ok)throw Error(d.error||'เข้าร่วมห้องไม่สำเร็จ');sessionStorage.setItem('taro22_member_id',d.member.id);sessionStorage.setItem('taro22_member_name',name);window.location.href='/shuffle-room.html?room='+encodeURIComponent(activeRoomCode);}
+ catch(x){err.textContent=x.message;btn.disabled=false;}
+});
+async function copyRoomDetails(code,link){
+ const message='เข้าร่วมห้องดูไพ่ยิปซี TARO22\\nลิงก์ห้อง: '+link+'\\nรหัสห้อง: '+code;
+ try{await navigator.clipboard.writeText(message)}
+ catch(e){const t=document.createElement('textarea');t.value=message;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+ const status=document.getElementById('roomShareStatus');if(status)status.textContent='คัดลอกลิงก์และรหัสห้องแล้ว';
+}
+async function shareRoomDetails(code,link){
+ const message='เข้าร่วมห้องดูไพ่ยิปซี TARO22\\nลิงก์ห้อง: '+link+'\\nรหัสห้อง: '+code;
+ if(navigator.share){
+  try{await navigator.share({title:'ห้องดูไพ่ TARO22',text:message,url:link});const s=document.getElementById('roomShareStatus');if(s)s.textContent='เปิดเมนูแชร์แล้ว'}
+  catch(e){if(e.name!=='AbortError'){await copyRoomDetails(code,link)}}
+ }else{await copyRoomDetails(code,link)}
+}
+async function logout(){await fetch('/api/logout',{method:'POST',credentials:'same-origin'});profile={};draft={};motherLoggedIn=false;updateHeaderAccount();showView('home')}
 
-function modalAction() {
-  if (currentMode === 'customer') {
-    alert('ระบบเข้าร่วมห้องกำลังรอการเชื่อมต่อฐานข้อมูลในขั้นตอนถัดไป');
-  } else {
-    closeModal();
+async function restoreMotherSession(){
+ try{
+  const r=await fetch('/api/profile',{credentials:'same-origin',cache:'no-store'});
+  if(r.status===401||r.status===403)return;
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error||'โหลดข้อมูลบัญชีไม่สำเร็จ');
+  motherLoggedIn=true;updateHeaderAccount();
+  if(!d.profile){
+   draft={phone:d.phone_e164||''};
+   document.getElementById('profilePhone').value=draft.phone;
+   document.getElementById('profileError').textContent='บัญชีของคุณยังตั้งค่าโปรไฟล์ไม่เสร็จ กรุณาดำเนินการต่อ';
+   showView('profile');
+   return;
   }
+  const v=d.profile;
+  profile={name:v.display_name,slug:v.slug,phone:v.phone_e164,bio:v.bio||'',line:v.line_id||'',facebook:v.facebook_url||'',tiktok:v.tiktok_url||'',email:v.recovery_email||'',photo:v.avatar_url||''};
+  draft={phone:v.phone_e164||d.phone_e164||''};
+  renderProfile();
+  showView('dashboard');
+ }catch(e){
+  motherLoggedIn=false;updateHeaderAccount();
+  console.warn('TARO22 session restore:',e);
+ }
 }
+window.addEventListener('DOMContentLoaded',()=>{if(openRoomFromLink())return;restoreMotherSession()});
+
+const settingDetails={
+payments:{title:'บัญชีรับเงิน',intro:'ตั้งค่าช่องทางให้ลูกค้าโอนเงินเข้าบัญชีแม่หมอโดยตรง',items:[['ข้อมูลบัญชีธนาคาร','ชื่อบัญชี · ธนาคาร · เลขบัญชี'],['พร้อมเพย์','หมายเลขพร้อมเพย์ที่ต้องการรับเงิน'],['QR Code รับเงิน','อัปโหลดภาพ QR เพื่อให้ลูกค้าสแกน'],['วิธีชำระเงิน','คำแนะนำสำหรับลูกค้าที่ใช้มือถือเครื่องเดียว']]},
+pricing:{title:'ค่าบริการ',intro:'กำหนดค่าบริการและรูปแบบการดูดวงของคุณ',items:[['ราคาต่อครั้ง','กำหนดราคาและรายละเอียดที่ลูกค้าจะได้รับ'],['บริการที่เปิดรับ','เลือกประเภทบริการที่ต้องการให้ลูกค้าจอง'],['เงื่อนไขการให้บริการ','ระยะเวลา การยกเลิก และข้อตกลง']]},
+room:{title:'ตั้งค่าหน้าห้องดูดวง',intro:'ปรับวิธีการดู สกิล และประสบการณ์ในห้องของคุณ',items:[['รูปแบบการดูดวง','ไพ่ 1 ใบ · 3 ใบ · 5 ใบ · 10 ใบ และรูปแบบอื่น'],['สกิลการอ่านไพ่','ความรัก · การงาน · การเงิน · ความสัมพันธ์ · คำแนะนำชีวิต'],['การแสดงผล','ความหมายใต้ไพ่ · ประวัติไพ่ · ข้อความแนะนำลูกค้า'],['ประสบการณ์ในห้อง','เอฟเฟกต์เปิดไพ่ · เสียง · พื้นหลัง · แอนิเมชัน'],['การควบคุมห้อง','เปิดหรือปิดความสามารถบางอย่างของลูกค้า']]},
+shop:{title:'ร้านค้าลูกเล่น',intro:'พื้นที่เลือกซื้อส่วนเสริมเพื่อปรับแต่งห้องดูดวง',items:[['ธีมห้อง','ธีมสีและบรรยากาศพิเศษ'],['ชุดไพ่','ลายหลังไพ่และกรอบไพ่'],['เอฟเฟกต์','แสง ประกาย และแอนิเมชัน'],['ชุดเสียง','เสียงเปิดไพ่และเสียงบรรยากาศ'],['สกิลพิเศษ','ชุดเครื่องมือช่วยนำเสนอการอ่านไพ่']]},
+history:{title:'ประวัติการดูดวง',intro:'ติดตามห้องที่เคยสร้างและประวัติการให้บริการ',items:[['ประวัติห้อง','รายการห้องที่ผ่านมา'],['ประวัติลูกค้า','ข้อมูลการให้บริการตามสิทธิ์และความยินยอม'],['สรุปการใช้งาน','จำนวนห้องและการใช้งานโดยรวม']]},
+notifications:{title:'การแจ้งเตือน',intro:'เลือกเหตุการณ์ที่ต้องการให้ TARO22 แจ้งให้ทราบ',items:[['ลูกค้าเข้าห้อง','แจ้งเมื่อมีลูกค้าเข้าร่วม'],['สถานะห้อง','แจ้งเมื่อห้องพร้อมหรือสิ้นสุด'],['ข่าวสาร TARO22','ประกาศฟีเจอร์และการปรับปรุง']]},
+security:{title:'ความปลอดภัยและบัญชี',intro:'จัดการการเข้าสู่ระบบและความปลอดภัยของบัญชี',items:[['เปลี่ยนรหัสผ่าน','ปรับปรุงรหัสผ่านบัญชี'],['เบอร์โทรศัพท์','ข้อมูลเบอร์ที่ใช้เข้าสู่ระบบ'],['ออกจากระบบ','ออกจากบัญชีบนอุปกรณ์นี้']]}
+};
+function openSetting(key){const item=settingDetails[key];if(!item)return;document.getElementById('settingDetailTitle').textContent=item.title;document.getElementById('settingDetailIntro').textContent=item.intro;const host=document.getElementById('settingDetailContent');host.innerHTML='';item.items.forEach(([title,desc])=>{const card=document.createElement('div');card.className='setting-placeholder';const h=document.createElement('b');h.textContent=title;const p=document.createElement('p');p.textContent=desc;const tag=document.createElement('span');tag.textContent='เตรียมกำหนดรายละเอียด';card.append(h,p,tag);host.append(card)});const note=document.createElement('div');note.className='notice';note.textContent='เราจะค่อย ๆ กำหนดรายละเอียดและสิทธิ์การใช้งานของหมวดนี้ร่วมกัน ก่อนเปิดใช้งานจริง';host.append(note);showView('settingDetail')}
+
+let paymentSettingsLoaded=false;
+function renderPaymentQr(url){const box=document.getElementById('paymentQrPreview');box.innerHTML='';if(url){const img=document.createElement('img');img.src=url;img.alt='QR Code รับเงินของแม่หมอ';box.append(img)}else box.textContent='ยังไม่มีภาพ QR Code'}
+async function loadPaymentSettings(){
+ const err=document.getElementById('paymentSettingsError'),ok=document.getElementById('paymentSettingsSuccess');err.textContent='';ok.textContent='กำลังโหลดข้อมูล...';
+ try{const r=await fetch('/api/payments',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'โหลดข้อมูลไม่สำเร็จ');const p=d.payment||{};document.getElementById('paymentBankName').value=p.bank_name||'';document.getElementById('paymentAccountName').value=p.bank_account_name||'';document.getElementById('paymentAccountNumber').value=p.bank_account_number||'';document.getElementById('paymentPromptpay').value=p.promptpay_number||'';document.getElementById('paymentInstructions').value=p.payment_instructions||'';renderPaymentQr(p.qr_image_url||'');ok.textContent='';paymentSettingsLoaded=true}catch(e){ok.textContent='';err.textContent=e.message}
+}
+document.getElementById('paymentSettingsForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('savePaymentSettingsBtn'),err=document.getElementById('paymentSettingsError'),ok=document.getElementById('paymentSettingsSuccess');err.textContent='';ok.textContent='';btn.disabled=true;btn.textContent='กำลังบันทึก...';
+ try{const payload={bank_name:document.getElementById('paymentBankName').value,bank_account_name:document.getElementById('paymentAccountName').value,bank_account_number:document.getElementById('paymentAccountNumber').value,promptpay_number:document.getElementById('paymentPromptpay').value.replace(/\s/g,''),payment_instructions:document.getElementById('paymentInstructions').value};const r=await fetch('/api/payments',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw Error(d.error||'บันทึกไม่สำเร็จ');ok.textContent='บันทึกบัญชีรับเงินเรียบร้อยแล้ว'}catch(x){err.textContent=x.message}finally{btn.disabled=false;btn.textContent='บันทึกบัญชีรับเงิน'}
+});
+async function uploadPaymentQr(){
+ const file=document.getElementById('paymentQrFile').files?.[0],status=document.getElementById('paymentQrStatus'),btn=document.getElementById('paymentQrUploadBtn');status.textContent='';if(!file){status.textContent='กรุณาเลือกภาพ QR Code ก่อน';return}const form=new FormData();form.append('qr',file);btn.disabled=true;btn.textContent='กำลังอัปโหลด...';
+ try{const r=await fetch('/api/payment-qr',{method:'POST',credentials:'same-origin',body:form}),d=await r.json();if(!r.ok)throw Error(d.error||'อัปโหลดไม่สำเร็จ');renderPaymentQr(d.qr_image_url);status.textContent='อัปโหลด QR Code เรียบร้อยแล้ว';document.getElementById('paymentQrFile').value=''}catch(e){status.textContent=e.message}finally{btn.disabled=false;btn.textContent='อัปโหลดภาพ QR Code'}
+}
+
+function fullLink(){return currentBase()+profile.slug}
+function renderProfile(){document.getElementById('welcomeName').textContent=profile.name||'โปรไฟล์แม่หมอ';document.getElementById('dashboardUrl').textContent=fullLink();document.getElementById('dashboardPhoto').innerHTML=profile.photo?'<img alt="รูปโปรไฟล์" src="'+profile.photo+'">':'✧';const fields=[{key:'name',label:'ชื่อที่แสดงต่อลูกค้า',type:'text',required:true},{key:'bio',label:'แนะนำตัว',type:'textarea'},{key:'phone',label:'เบอร์โทรศัพท์',type:'tel',readonly:true},{key:'line',label:'LINE ID',type:'text'},{key:'facebook',label:'Facebook',type:'url'},{key:'tiktok',label:'TikTok',type:'url'},{key:'email',label:'อีเมลสำหรับกู้คืนบัญชี',type:'email'},{key:'photo',label:'รูปโปรไฟล์',type:'photo'}];const list=document.getElementById('profileList');list.innerHTML='';fields.forEach(f=>{const item=document.createElement('div');item.className='profile-item';const head=document.createElement('div');head.className='profile-item-head';const title=document.createElement('h3');title.textContent=f.label;const edit=document.createElement('button');edit.className='secondary edit-btn';edit.textContent=f.key==='phone'?'ดูข้อมูล':'แก้ไข';if(f.key==='phone')edit.disabled=true;else edit.addEventListener('click',()=>openEditor(f.key,f.type,item));head.append(title,edit);const value=document.createElement('div');value.className='profile-value'+(profile[f.key]?'':' profile-empty');value.textContent=f.key==='photo'?(profile.photo?'อัปโหลดรูปโปรไฟล์แล้ว':'ยังไม่ได้เพิ่มรูป'):((profile[f.key]||'').trim()||'ยังไม่ได้กรอกข้อมูล');item.append(head,value);if(f.key==='photo'&&profile.photo){const img=document.createElement('img');img.src=profile.photo;img.alt='รูปโปรไฟล์';img.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:50%;margin-top:10px';item.append(img)}if(f.key==='phone'){const note=document.createElement('div');note.className='locked-note';note.textContent='ใช้เป็นเบอร์บัญชีเข้าสู่ระบบ การเปลี่ยนเบอร์จะทำในหน้าตั้งค่าบัญชีภายหลัง';item.append(note)}list.append(item)});const slugItem=document.createElement('div');slugItem.className='profile-item';slugItem.innerHTML='<div class="profile-item-head"><h3>ชื่อเฉพาะสำหรับลิงก์</h3><button class="secondary edit-btn" disabled>ล็อกแล้ว</button></div><div class="profile-value"></div><div class="locked-note">ชื่อนี้เลือกได้ครั้งเดียวใน V1</div>';slugItem.querySelector('.profile-value').textContent=profile.slug;list.append(slugItem)}
+function openEditor(key,type,item){const old=item.querySelector('.editor');if(old){old.remove();return}const editor=document.createElement('div');editor.className='editor';let input;if(type==='textarea'){input=document.createElement('textarea');input.value=profile[key]||'';input.maxLength=500}else if(type==='photo'){input=document.createElement('input');input.type='file';input.accept='image/*'}else{input=document.createElement('input');input.type=type;input.value=profile[key]||'';if(key==='name')input.maxLength=60}const actions=document.createElement('div');actions.className='editor-actions';const save=document.createElement('button');save.className='primary';save.textContent='บันทึก';const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='ยกเลิก';cancel.onclick=()=>editor.remove();save.onclick=()=>{if(type==='photo'){const file=input.files&&input.files[0];if(!file){editor.remove();return}uploadAvatar(file).then(url=>{profile.photo=url;renderProfile()}).catch(e=>alert(e.message));return}const val=input.value.trim();if(key==='name'&&!val){alert('กรุณากรอกชื่อที่แสดงต่อลูกค้า');return}if(key==='email'&&val&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)){alert('รูปแบบอีเมลไม่ถูกต้อง');return}if((key==='facebook'||key==='tiktok')&&val&&!/^https?:\/\//i.test(val)){alert('กรุณากรอกลิงก์ที่ขึ้นต้นด้วย https://');return}const fieldMap={name:'display_name',bio:'bio',line:'line_id',facebook:'facebook_url',tiktok:'tiktok_url',email:'recovery_email'};const apiKey=fieldMap[key];if(apiKey){const payload={};payload[apiKey]=val;fetch('/api/profile',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'บันทึกไม่สำเร็จ');profile[key]=val;renderProfile()}).catch(e=>alert(e.message));return}profile[key]=val;renderProfile()};actions.append(save,cancel);editor.append(input,actions);item.append(editor);input.focus()}
+async function copyLink(){const url=fullLink(),btn=document.getElementById('dashboardCopyBtn');try{await navigator.clipboard.writeText(url)}catch(e){const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}document.getElementById('shareStatus').textContent='คัดลอกลิงก์แล้ว พร้อมนำไปส่งให้ลูกค้า';if(btn){btn.classList.add('pressed','copied');btn.textContent='✓ คัดลอกแล้ว';setTimeout(()=>{btn.classList.remove('pressed','copied');btn.textContent='▣ คัดลอกลิงก์'},1500)}}
+async function shareLink(){const url=fullLink();if(navigator.share){try{await navigator.share({title:'TARO22 - '+profile.name,text:'เข้าชมหน้าดูดวงของ '+profile.name,url});document.getElementById('shareStatus').textContent='เปิดเมนูแชร์แล้ว'}catch(e){if(e.name!=='AbortError')copyLink()}}else{await copyLink();document.getElementById('shareStatus').textContent='อุปกรณ์นี้ไม่รองรับเมนูแชร์ จึงคัดลอกลิงก์ให้แทน'}}
 </script>
-
-</body>
-</html>
+</body></html>

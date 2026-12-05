@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TARO22 — ระบบสับไพ่เมเจอร์อาร์คานา 3 มิติ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --velvet-center: #0b3324;
+      --velvet-mid: #061f16;
+      --velvet-edge: #020c08;
+      --gold-light: #fff0a8;
+      --gold-mid: #e6b94c;
+      --gold-dark: #9c7221;
+      --card-w: clamp(138px, 24vw, 210px);
+      --card-h: calc(var(--card-w) * 1.66);
+      --card-radius: clamp(10px, 1.8vw, 15px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--velvet-edge);
+      font-family: 'Inter', sans-serif;
+      color: #f6e7c1;
+    }
+
+    /* Emerald Velvet Tabletop Surface */
+    .velvet-table {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(20, 88, 62, 0.45) 0%, rgba(7, 34, 24, 0.85) 55%, rgba(2, 11, 8, 0.98) 100%),
+        linear-gradient(135deg, #08291d 0%, #04160f 50%, #020b07 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Realistic Velvet Micro-Fiber Texture Overlay */
+    .velvet-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='velvetNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.3 0 0 0 0  0 0.9 0 0 0.05  0 0 0.4 0 0  0 0 0 0.65 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23velvetNoise)'/%3E%3C/svg%3E");
+    }
+
+    /* Subtle Woven Sheen & Radial Table Ring */
+    .table-sacred-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(82vw, 660px);
+      height: min(82vw, 660px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      box-shadow:
+        inset 0 0 70px rgba(212, 175, 55, 0.06),
+        0 0 80px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    .table-sacred-ring::before {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(212, 175, 55, 0.11);
+    }
+
+    /* Vignette */
+    .table-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.88);
+    }
+
+    /* Typography */
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    .font-cormorant {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(180deg, #fff5be 0%, #e7bd56 48%, #9f7322 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.28));
+    }
+
+    /* 3D Perspective Stage */
+    .stage-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1350px;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .deck-world {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Individual Tarot Card 3D Container */
+    .tarot-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--card-radius);
+      transform-style: preserve-3d;
+      will-change: transform, filter;
+      pointer-events: none;
+    }
+
+    /* Dynamic Ground / Elevation Shadow */
+    .card-shadow {
+      position: absolute;
+      inset: 3px;
+      border-radius: var(--card-radius);
+      background: rgba(0, 0, 0, 0.72);
+      transform: translateZ(-2px);
+      filter: blur(6px);
+      opacity: 0.55;
+      transition: opacity 0.15s ease;
+    }
+
+    /* Card Thickness & Gold-Gilded Edge */
+    .card-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--card-radius);
+      background: #090312;
+      border: 1.5px solid #d4af37;
+      box-shadow:
+        0 1px 0 #b88928,
+        0 2px 0 #8a6216,
+        0 3px 0 #593d0b,
+        inset 0 0 0 1px rgba(255, 240, 168, 0.35);
+      overflow: hidden;
+    }
+
+    /* High-Res Canvas Card Back Image */
+    .card-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      border-radius: calc(var(--card-radius) - 1.5px);
+    }
+
+    /* Dynamic Specular Light Sheen Overlay */
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 243, 184, 0.0) 38%,
+        rgba(255, 243, 184, 0.38) 50%,
+        rgba(255, 243, 184, 0.0) 62%,
+        transparent 80%
+      );
+      opacity: 0;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    /* Motion Trail / Blur Layer */
+    .motion-streak {
+      position: absolute;
+      inset: -4px;
+      border-radius: var(--card-radius);
+      background: radial-gradient(circle at 50% 50%, rgba(230, 185, 76, 0.26), rgba(88, 19, 140, 0.18) 60%, transparent 78%);
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Luxury Shuffle Button */
+    .btn-shuffle {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #103b2b 0%, #071e15 100%);
+      border: 1.5px solid #d4af37;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(212, 175, 55, 0.22),
+        inset 0 1px 0 rgba(255, 242, 178, 0.45),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-shuffle:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      border-color: #ffe885;
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.72),
+        0 0 32px rgba(230, 185, 76, 0.42),
+        inset 0 1px 0 rgba(255, 248, 210, 0.7);
+    }
+
+    .btn-shuffle:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-shuffle:disabled {
+      opacity: 0.78;
+      cursor: default;
+    }
+
+    .btn-shimmer {
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 184, 0.28), transparent);
+      transform: skewX(-24deg);
+      animation: shimmerSweep 4.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes shimmerSweep {
+      0%, 55% { left: -120%; }
+      85%, 100% { left: 165%; }
+    }
+
+    /* Mode Pill Selector */
+    .mode-pill {
+      background: rgba(4, 19, 13, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-btn {
+      transition: all 0.22s ease;
+      color: rgba(246, 231, 193, 0.65);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.28), rgba(156, 114, 33, 0.22));
+      color: #fff2b2;
+      box-shadow: inset 0 0 0 1px rgba(230, 185, 76, 0.55);
+    }
+
+    /* Golden Deck Aura Pulse on Completion */
+    .deck-aura {
+      position: absolute;
+      inset: -18px;
+      border-radius: calc(var(--card-radius) + 12px);
+      background: radial-gradient(circle, rgba(255, 224, 115, 0.45) 0%, rgba(212, 175, 55, 0.12) 55%, transparent 75%);
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      filter: blur(10px);
+    }
+
+    .deck-aura.pulse {
+      animation: auraPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes auraPulse {
+      0% { opacity: 0; transform: scale(0.9); }
+      35% { opacity: 0.95; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.16); }
+    }
+  </style>
+<style>.mode-pill,#shuffleBtn{display:none!important}</style>
+</head>
+<body>
+  <div class="velvet-table" id="velvetTable">
+    <!-- Velvet Fiber Texture, Sacred Ring & Vignette -->
+    <div class="velvet-texture"></div>
+    <div class="table-sacred-ring"></div>
+    <div class="table-vignette"></div>
+
+    <!-- Floating Golden Stardust Particle Canvas -->
+    <canvas id="stardustCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]"></canvas>
+
+    <!-- Gold Filigree Corner Ornaments (SVG) -->
+    <svg class="absolute top-3 left-3 w-14 h-14 sm:w-20 sm:h-20 text-[#d4af37]/45 pointer-events-none z-[4]" viewBox="0 0 100 100" fill="none">
+      <path d="M4 96V16C4 9.37258 9.37258 4 16 4H96" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M12 78V22C12 16.4772 16.4772 12 22 12H78" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <path d="M18 18L34 18M18 18L18 34M18 18L29 29" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="18" cy="18" r="2.5" fill="currentColor"/>
+    </svg>
+    <svg class="absolute top-3 right-3 w-14 h-14 sm:w-20 sm:h-20 text-[#d4af37]/45 pointer-events-none z-[4] scale-x-[-1]" viewBox="0 0 100 100" fill="none">
+      <path d="M4 96V16C4 9.37258 9.37258 4 16 4H96" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M12 78V22C12 16.4772 16.4772 12 22 12H78" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <path d="M18 18L34 18M18 18L18 34M18 18L29 29" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="18" cy="18" r="2.5" fill="currentColor"/>
+    </svg>
+    <svg class="absolute bottom-3 left-3 w-14 h-14 sm:w-20 sm:h-20 text-[#d4af37]/45 pointer-events-none z-[4] scale-y-[-1]" viewBox="0 0 100 100" fill="none">
+      <path d="M4 96V16C4 9.37258 9.37258 4 16 4H96" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M12 78V22C12 16.4772 16.4772 12 22 12H78" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <path d="M18 18L34 18M18 18L18 34M18 18L29 29" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="18" cy="18" r="2.5" fill="currentColor"/>
+    </svg>
+    <svg class="absolute bottom-3 right-3 w-14 h-14 sm:w-20 sm:h-20 text-[#d4af37]/45 pointer-events-none z-[4] scale-[-1]" viewBox="0 0 100 100" fill="none">
+      <path d="M4 96V16C4 9.37258 9.37258 4 16 4H96" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M12 78V22C12 16.4772 16.4772 12 22 12H78" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <path d="M18 18L34 18M18 18L18 34M18 18L29 29" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="18" cy="18" r="2.5" fill="currentColor"/>
+    </svg>
+
+    <!-- Header -->
+    <header class="relative z-20 pt-5 sm:pt-7 px-4 text-center flex flex-col items-center w-full">
+      <!-- Sound Toggle Button -->
+      <button
+        id="soundToggleBtn"
+        aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+        title="เปิดหรือปิดเสียงการสับไพ่"
+        class="absolute right-4 sm:right-8 top-5 sm:top-7 w-10 h-10 rounded-full border border-[#d4af37]/40 bg-[#051a12]/80 hover:border-[#ffe588] flex items-center justify-center text-[#e6b94c] transition-all shadow-lg backdrop-blur-sm"
+      >
+        <!-- Sound On Icon -->
+        <svg id="iconSoundOn" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <!-- Sound Off Icon -->
+        <svg id="iconSoundOff" class="w-4 h-4 sm:w-5 sm:h-5 hidden opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-1">
+        <span class="h-[1px] w-6 sm:w-10 bg-gradient-to-r from-transparent to-[#d4af37]/70"></span>
+        <span class="text-[#e6b94c] text-xs">✦</span>
+        <span class="h-[1px] w-6 sm:w-10 bg-gradient-to-l from-transparent to-[#d4af37]/70"></span>
+      </div>
+
+      <h1 class="font-cinzel text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.22em] gold-gradient-text leading-tight">
+        TARO22
+      </h1>
+      <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.34em] text-[#e6c87a]/80 mt-1 uppercase">
+        ไพ่เมเจอร์อาร์คานา • 22 ใบ
+      </p>
+    </header>
+
+    <!-- 3D Interactive Card Table Stage -->
+    <main class="stage-viewport" id="stageViewport" title="แตะสำรับไพ่หรือกดปุ่มสับไพ่">
+      <div class="deck-world" id="deckWorld">
+        <div class="deck-aura" id="deckAura"></div>
+        <!-- 22 Major Arcana Cards injected via JavaScript -->
+      </div>
+    </main>
+
+    <!-- Bottom Controls & Status -->
+    <footer class="relative z-20 pb-6 sm:pb-9 px-4 flex flex-col items-center gap-3.5 w-full">
+      <!-- Subtle Shuffle Phase Indicator -->
+      <div class="h-5 flex items-center justify-center">
+        <p id="statusLabel" class="font-cormorant italic text-base sm:text-lg tracking-wider text-[#f3dfb0]/85 transition-opacity duration-300">
+          ไพ่ทั้ง 22 ใบกำลังรอให้คุณสัมผัส
+        </p>
+      </div>
+
+      <!-- Shuffle Choreography Style Pill -->
+      <div class="mode-pill rounded-full p-1 flex items-center gap-1 shadow-lg" role="group" aria-label="เลือกรูปแบบการสับไพ่">
+        <button type="button" data-mode="ritual" class="mode-btn active px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
+          Full Ritual
+        </button>
+        <button type="button" data-mode="weave" class="mode-btn px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
+          Over & Under
+        </button>
+        <button type="button" data-mode="riffle" class="mode-btn px-3.5 py-1.5 rounded-full font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase">
+          Riffle Cascade
+        </button>
+      </div>
+
+      <!-- Primary Luxury Shuffle Action Button -->
+      <button
+        id="shuffleBtn"
+        type="button"
+        class="btn-shuffle rounded-full px-10 sm:px-14 py-3.5 sm:py-4 flex items-center justify-center gap-3 group"
+      >
+        <span class="btn-shimmer"></span>
+        <!-- 8-point Star Icon -->
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#ffe885] transition-transform duration-500 group-hover:rotate-90" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"/>
+        </svg>
+        <span id="shuffleBtnText" class="font-cinzel font-bold text-sm sm:text-base tracking-[0.26em] gold-gradient-text uppercase">
+          Shuffle
+        </span>
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#ffe885] transition-transform duration-500 group-hover:-rotate-90" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * TARO22 — 3D Major Arcana Card Shuffling Experience
+     * Generates a high-resolution custom canvas texture matching the TARO22 celestial gold & royal purple card back,
+     * constructs 22 physical 3D cards with dynamic shadows & motion blur, and runs multi-beat shuffle physics.
+     */
+    (function () {
+      'use strict';
+
+      const MAJOR_ARCANA = [
+        "0 • The Fool", "I • The Magician", "II • The High Priestess", "III • The Empress",
+        "IV • The Emperor", "V • The Hierophant", "VI • The Lovers", "VII • The Chariot",
+        "VIII • Strength", "IX • The Hermit", "X • Wheel of Fortune", "XI • Justice",
+        "XII • The Hanged Man", "XIII • Death", "XIV • Temperance", "XV • The Devil",
+        "XVI • The Tower", "XVII • The Star", "XVIII • The Moon", "XIX • The Sun",
+        "XX • Judgement", "XXI • The World"
+      ];
+
+      const CARD_COUNT = 22;
+      const deckWorld = document.getElementById('deckWorld');
+      const deckAura = document.getElementById('deckAura');
+      const stageViewport = document.getElementById('stageViewport');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const shuffleBtnText = document.getElementById('shuffleBtnText');
+      const statusLabel = document.getElementById('statusLabel');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const modeButtons = document.querySelectorAll('.mode-btn');
+
+      let isShuffling = false;
+      let shuffleMode = 'ritual'; // 'ritual' | 'weave' | 'riffle'
+      let shuffleCount = 0;
+      let audioEnabled = true;
+      let audioCtx = null;
+
+      // Deck state: array of 22 card objects in current stack order (index 0 = bottom, 21 = top)
+      const cards = [];
+
+      // Parallax target & current values
+      const parallax = { targetX: 0, targetY: 0, currX: 0, currY: 0 };
+
+      /* =========================================================================
+         1. HIGH-RESOLUTION CUSTOM TARO22 CARD BACK GENERATOR (CANVAS -> DATA URL)
+         Recreates the deep purple/black nebula, baroque gold borders, corner
+         8-pointed starbursts, astrolabe rings, crescent moons & TARO22 emblem.
+      ========================================================================= */
+      function generateTaro22CardBackTexture() {
+        const w = 600;
+        const h = 1000;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Deep Cosmic Black & Royal Purple Nebula Background
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, h * 0.65);
+        bgGrad.addColorStop(0, '#360a63');
+        bgGrad.addColorStop(0.38, '#230642');
+        bgGrad.addColorStop(0.75, '#0f031f');
+        bgGrad.addColorStop(1, '#06010d');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Nebula glowing clouds
+        const nebulaSpots = [
+          { x: 0.28, y: 0.24, r: 220, c1: 'rgba(138, 43, 226, 0.35)', c2: 'rgba(45, 8, 77, 0)' },
+          { x: 0.74, y: 0.26, r: 210, c1: 'rgba(155, 48, 255, 0.32)', c2: 'rgba(45, 8, 77, 0)' },
+          { x: 0.26, y: 0.75, r: 230, c1: 'rgba(138, 43, 226, 0.34)', c2: 'rgba(45, 8, 77, 0)' },
+          { x: 0.72, y: 0.74, r: 220, c1: 'rgba(123, 31, 162, 0.36)', c2: 'rgba(45, 8, 77, 0)' },
+          { x: 0.50, y: 0.50, r: 240, c1: 'rgba(72, 22, 145, 0.48)', c2: 'rgba(11, 3, 20, 0)' }
+        ];
+        nebulaSpots.forEach(s => {
+          const g = ctx.createRadialGradient(w * s.x, h * s.y, 10, w * s.x, h * s.y, s.r);
+          g.addColorStop(0, s.c1);
+          g.addColorStop(1, s.c2);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+
+        // Cosmic Stardust Speckles (Deterministic pseudo-random for crisp consistency)
+        let seed = 22022;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        for (let i = 0; i < 420; i++) {
+          const sx = 24 + rand() * (w - 48);
+          const sy = 24 + rand() * (h - 48);
+          const sr = rand() * 1.7 + 0.3;
+          const alpha = rand() * 0.75 + 0.2;
+          ctx.fillStyle = rand() > 0.3 ? `rgba(255, 240, 185, ${alpha})` : `rgba(216, 160, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Helper: Metallic Gold Linear Gradient
+        function createGoldGrad(x1, y1, x2, y2) {
+          const g = ctx.createLinearGradient(x1, y1, x2, y2);
+          g.addColorStop(0, '#9e6f18');
+          g.addColorStop(0.25, '#ffd966');
+          g.addColorStop(0.5, '#fff6c2');
+          g.addColorStop(0.75, '#d49b27');
+          g.addColorStop(1, '#85580d');
+          return g;
+        }
+
+        // Helper: Radiant 8-Pointed Starburst
+        function drawStarburst(cx, cy, outerR, innerR, diagR, glow = true) {
+          ctx.save();
+          if (glow) {
+            const glowG = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR * 1.35);
+            glowG.addColorStop(0, 'rgba(255, 236, 150, 0.75)');
+            glowG.addColorStop(0.5, 'rgba(255, 195, 55, 0.22)');
+            glowG.addColorStop(1, 'rgba(255, 195, 55, 0)');
+            ctx.fillStyle = glowG;
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR * 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Diagonal 4-point star
+          ctx.fillStyle = createGoldGrad(cx - diagR, cy - diagR, cx + diagR, cy + diagR);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const angle = (i * Math.PI) / 4 + Math.PI / 4;
+            const r = i % 2 === 0 ? diagR : innerR * 0.75;
+            const px = cx + Math.cos(angle) * r;
+            const py = cy + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Cardinal 4-point star
+          ctx.fillStyle = createGoldGrad(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const angle = (i * Math.PI) / 4;
+            const r = i % 2 === 0 ? outerR : innerR;
+            const px = cx + Math.cos(angle) * r;
+            const py = cy + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Bright white-gold core
+          ctx.fillStyle = '#fffbe0';
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Celestial Astrolabe Concentric Rings
+        const cx = w / 2;
+        const cy = h / 2;
+        const goldStroke = createGoldGrad(60, 120, w - 60, h - 120);
+
+        ctx.save();
+        ctx.strokeStyle = goldStroke;
+
+        // Outer orbital rings
+        [248, 232, 206, 174, 158].forEach((radius, idx) => {
+          ctx.lineWidth = idx === 1 || idx === 3 ? 2.4 : 1.1;
+          ctx.setLineDash(idx === 2 ? [4, 7] : []);
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Intersecting geometric celestial arcs
+        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 68, 175, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + 68, 175, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Top & Bottom Full Moon Medallions + Flanking Crescent Moons
+        [-190, 190].forEach(offsetY => {
+          const my = cy + offsetY;
+          // Full moon medallion
+          const moonG = ctx.createRadialGradient(cx - 4, my - 4, 2, cx, my, 17);
+          moonG.addColorStop(0, '#fff7cc');
+          moonG.addColorStop(0.6, '#e5b342');
+          moonG.addColorStop(1, '#8c5e11');
+          ctx.fillStyle = moonG;
+          ctx.beginPath();
+          ctx.arc(cx, my, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff2b2';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Left & right small crescents
+          [-68, 68].forEach(ox => {
+            ctx.save();
+            ctx.translate(cx + ox, my + (offsetY < 0 ? 12 : -12));
+            ctx.fillStyle = '#ffd966';
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1b0533';
+            ctx.beginPath();
+            ctx.arc(ox < 0 ? 5 : -5, -1, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        });
+
+        // 3. Twin Large Golden Crescent Moons Framing Center Emblem
+        function drawOrnamentalCrescent(isLeft) {
+          ctx.save();
+          const dir = isLeft ? -1 : 1;
+          const outerCx = cx + dir * 24;
+          const innerCx = cx + dir * 64;
+          const rOuter = 166;
+          const rInner = 144;
+
+          ctx.beginPath();
+          if (isLeft) {
+            ctx.arc(outerCx, cy, rOuter, Math.PI * 0.56, Math.PI * 1.44, false);
+            ctx.arc(innerCx, cy, rInner, Math.PI * 1.38, Math.PI * 0.62, true);
+          } else {
+            ctx.arc(outerCx, cy, rOuter, -Math.PI * 0.44, Math.PI * 0.44, false);
+            ctx.arc(innerCx, cy, rInner, Math.PI * 0.38, -Math.PI * 0.38, true);
+          }
+          ctx.closePath();
+
+          const cGrad = createGoldGrad(cx - 190, cy - 160, cx + 190, cy + 160);
+          ctx.fillStyle = cGrad;
+          ctx.shadowColor = 'rgba(255, 200, 70, 0.45)';
+          ctx.shadowBlur = 16;
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = '#fff5bd';
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawOrnamentalCrescent(true);
+        drawOrnamentalCrescent(false);
+
+        // 4. Central North Star Above Brand Title + Lower Star
+        drawStarburst(cx, cy - 72, 54, 11, 28, true);
+        drawStarburst(cx, cy + 124, 34, 7, 17, true);
+        drawStarburst(cx, cy - 252, 34, 7, 17, true);
+        drawStarburst(cx, cy + 252, 34, 7, 17, true);
+
+        // Diamond Filigree Finials at Left & Right Cardinal Points
+        [-214, 214].forEach(dx => {
+          ctx.save();
+          ctx.translate(cx + dx, cy);
+          ctx.fillStyle = createGoldGrad(-24, -14, 24, 14);
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(26, 0);
+          ctx.lineTo(0, 14);
+          ctx.lineTo(-26, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#fff6c7';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 5. Center Typography: 'TARO22' and 'TARO22.com'
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Subtle dark backdrop pill behind text for high contrast
+        const textHalo = ctx.createRadialGradient(cx, cy + 18, 10, cx, cy + 18, 138);
+        textHalo.addColorStop(0, 'rgba(12, 3, 24, 0.86)');
+        textHalo.addColorStop(1, 'rgba(12, 3, 24, 0)');
+        ctx.fillStyle = textHalo;
+        ctx.beginPath();
+        ctx.arc(cx, cy + 18, 138, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Main TARO22 Title
+        ctx.font = '700 64px "Cinzel", Georgia, serif';
+        ctx.fillStyle = createGoldGrad(cx - 135, cy - 18, cx + 135, cy + 32);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        ctx.fillText('TARO22', cx, cy + 10);
+
+        // Ornamental Flourish Divider Line
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = createGoldGrad(cx - 95, cy + 44, cx + 95, cy + 44);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 92, cy + 44);
+        ctx.quadraticCurveTo(cx - 42, cy + 38, cx, cy + 48);
+        ctx.quadraticCurveTo(cx + 42, cy + 38, cx + 92, cy + 44);
+        ctx.stroke();
+
+        // Subtitle TARO22.com
+        ctx.font = '500 20px "Cinzel", Georgia, serif';
+        ctx.fillStyle = '#f8e5a8';
+        ctx.fillText('T A R O 2 2 . c o m', cx, cy + 74);
+        ctx.restore();
+
+        // 6. Intricate Baroque Ornamental Gold Frame & Corner Medallions
+        ctx.save();
+        const padOuter = 20;
+        const padInner = 34;
+
+        // Outer & Inner Double Gold Borders
+        ctx.strokeStyle = createGoldGrad(0, 0, w, h);
+        ctx.lineWidth = 4.5;
+        ctx.strokeRect(padOuter, padOuter, w - padOuter * 2, h - padOuter * 2);
+
+        ctx.lineWidth = 2;
+        ctx.strokeRect(padInner, padInner, w - padInner * 2, h - padInner * 2);
+
+        // Baroque Scrollwork Accents along Sides
+        function drawScrollFlourish(x, y, sx, sy) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(sx, sy);
+          ctx.strokeStyle = createGoldGrad(-40, -40, 40, 40);
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(38, -6, 54, 24, 34, 44);
+          ctx.bezierCurveTo(20, 56, 4, 42, 16, 28);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-6, 38, 24, 54, 44, 34);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Corner Medallion Rings + 8-Point Starbursts
+        const corners = [
+          { x: 68, y: 68, sx: 1, sy: 1 },
+          { x: w - 68, y: 68, sx: -1, sy: 1 },
+          { x: 68, y: h - 68, sx: 1, sy: -1 },
+          { x: w - 68, y: h - 68, sx: -1, sy: -1 }
+        ];
+
+        corners.forEach(c => {
+          // Dark cosmic medallion backing
+          ctx.fillStyle = '#0d031c';
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 44, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Gold filigree ring
+          ctx.strokeStyle = createGoldGrad(c.x - 45, c.y - 45, c.x + 45, c.y + 45);
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 44, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 37, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Scrollwork arms
+          drawScrollFlourish(c.x + c.sx * 36, c.y - c.sy * 32, c.sx, c.sy);
+          drawScrollFlourish(c.x - c.sx * 32, c.y + c.sy * 36, -c.sx, -c.sy);
+
+          // Corner 8-pointed star
+          drawStarburst(c.x, c.y, 30, 6, 15, true);
+        });
+
+        // Top & Bottom Center Baroque Crown Starbursts
+        drawStarburst(cx, 30, 32, 7, 15, true);
+        drawStarburst(cx, h - 30, 32, 7, 15, true);
+
+        // Scattered small accent stars in field
+        const fieldStars = [
+          [156, 178], [444, 178], [116, 330], [484, 330],
+          [116, 670], [484, 670], [156, 822], [444, 822]
+        ];
+        fieldStars.forEach(([fx, fy]) => drawStarburst(fx, fy, 14, 3, 7, false));
+
+        ctx.restore();
+        return canvas.toDataURL('image/png', 0.95);
+      }
+
+      /* =========================================================================
+         2. WEB AUDIO API SYNTHESIZER FOR TACTILE CARD RIFFLE & VELVET SOUNDS
+      ========================================================================= */
+      function ensureAudioContext() {
+        if (!audioEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playCardFlickSound(pitchFactor = 1.0, volume = 0.08) {
+        const ctx = ensureAudioContext();
+        if (!ctx || !audioEnabled) return;
+
+        const now = ctx.currentTime;
+        const duration = 0.048;
+
+        // Short filtered noise burst simulating crisp gilded card edge flick
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.pow(1 - i / bufferSize, 2.2);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400 * pitchFactor, now);
+        filter.Q.setValueAtTime(2.4, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        noise.start(now);
+        noise.stop(now + duration);
+      }
+
+      function playVelvetSettleSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx || !audioEnabled) return;
+
+        const now = ctx.currentTime;
+        // Soft low velvet thud + subtle golden harmonic chime
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+
+        // Subtle crystalline shimmer note
+        const chime = ctx.createOscillator();
+        const chimeGain = ctx.createGain();
+        chime.type = 'triangle';
+        chime.frequency.setValueAtTime(1318.5, now + 0.02); // E6
+        chimeGain.gain.setValueAtTime(0.025, now + 0.02);
+        chimeGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
+
+        chime.connect(chimeGain);
+        chimeGain.connect(ctx.destination);
+        chime.start(now + 0.02);
+        chime.stop(now + 0.46);
+      }
+
+      soundToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audioEnabled = !audioEnabled;
+        iconSoundOn.classList.toggle('hidden', !audioEnabled);
+        iconSoundOff.classList.toggle('hidden', audioEnabled);
+        if (audioEnabled) {
+          ensureAudioContext();
+          playCardFlickSound(1.25, 0.06);
+        }
+      });
+
+      /* =========================================================================
+         3. INITIALIZE 22 MAJOR ARCANA CARDS IN 3D STACK
+      ========================================================================= */
+      function initDeck() {
+        const cardBackDataUrl = generateTaro22CardBackTexture();
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < CARD_COUNT; i++) {
+          const el = document.createElement('div');
+          el.className = 'tarot-card';
+          el.dataset.arcana = MAJOR_ARCANA[i];
+
+          const shadowEl = document.createElement('div');
+          shadowEl.className = 'card-shadow';
+
+          const streakEl = document.createElement('div');
+          streakEl.className = 'motion-streak';
+
+          const bodyEl = document.createElement('div');
+          bodyEl.className = 'card-body';
+
+          const imgEl = document.createElement('img');
+          imgEl.className = 'card-art';
+          imgEl.src = cardBackDataUrl;
+          imgEl.alt = 'ด้านหลังไพ่เมเจอร์อาร์คานา TARO22';
+          imgEl.draggable = false;
+
+          const sheenEl = document.createElement('div');
+          sheenEl.className = 'card-sheen';
+
+          bodyEl.appendChild(imgEl);
+          bodyEl.appendChild(sheenEl);
+          el.appendChild(shadowEl);
+          el.appendChild(streakEl);
+          el.appendChild(bodyEl);
+          fragment.appendChild(el);
+
+          const cardObj = {
+            id: i,
+            name: MAJOR_ARCANA[i],
+            el,
+            shadowEl,
+            streakEl,
+            sheenEl,
+            // Current 3D transform state
+            x: 0,
+            y: 0,
+            z: i * 1.15,
+            rotX: 0,
+            rotY: 0,
+            rotZ: 0,
+            scale: 1,
+            blur: 0,
+            sheenOpacity: 0,
+            zIndex: i + 1,
+            // Organic resting offsets
+            restX: (Math.random() - 0.5) * 3.2,
+            restY: (Math.random() - 0.5) * 2.8,
+            restRotZ: (Math.random() - 0.5) * 2.4
+          };
+
+          cardObj.x = cardObj.restX;
+          cardObj.y = cardObj.restY;
+          cardObj.rotZ = cardObj.restRotZ;
+
+          applyCardTransform(cardObj);
+          cards.push(cardObj);
+        }
+
+        deckWorld.appendChild(fragment);
+      }
+
+      function applyCardTransform(c) {
+        c.el.style.zIndex = Math.round(c.zIndex);
+        c.el.style.transform =
+          `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, ${c.z.toFixed(2)}px) ` +
+          `rotateX(${c.rotX.toFixed(2)}deg) rotateY(${c.rotY.toFixed(2)}deg) rotateZ(${c.rotZ.toFixed(2)}deg) ` +
+          `scale(${c.scale.toFixed(4)})`;
+
+        // Dynamic shadow responds to Z-elevation
+        const elevation = Math.max(0, c.z - 8);
+        const shadowBlur = 5 + elevation * 0.28;
+        const shadowOffsetX = elevation * 0.14;
+        const shadowOffsetY = 3 + elevation * 0.26;
+        const shadowOpacity = Math.max(0.22, 0.58 - elevation * 0.0022);
+
+        c.shadowEl.style.transform = `translate3d(${shadowOffsetX.toFixed(1)}px, ${shadowOffsetY.toFixed(1)}px, -2px)`;
+        c.shadowEl.style.filter = `blur(${shadowBlur.toFixed(1)}px)`;
+        c.shadowEl.style.opacity = shadowOpacity.toFixed(2);
+
+        // Motion blur & velocity streak
+        if (c.blur > 0.15) {
+          c.el.style.filter = `blur(${c.blur.toFixed(2)}px)`;
+          c.streakEl.style.opacity = Math.min(0.85, c.blur * 0.35).toFixed(2);
+        } else {
+          c.el.style.filter = 'none';
+          c.streakEl.style.opacity = '0';
+        }
+
+        // Specular gold sheen
+        c.sheenEl.style.opacity = c.sheenOpacity.toFixed(2);
+      }
+
+      /* =========================================================================
+         4. ANIMATION ENGINE & EASING CURVES
+      ========================================================================= */
+      const Ease = {
+        inOutCubic: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+        outQuint: t => 1 - Math.pow(1 - t, 5),
+        inOutSine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+        outBack: t => {
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        }
+      };
+
+      function animateFrame(durationMs, updateFn) {
+        return new Promise(resolve => {
+          const start = performance.now();
+          function tick(now) {
+            const rawT = Math.min(1, (now - start) / durationMs);
+            updateFn(rawT);
+            if (rawT < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      function getResponsiveSpread() {
+        const vw = window.innerWidth;
+        const cardW = deckWorld.offsetWidth || 170;
+        // Ensure both piles stay comfortably inside screen bounds on mobile and desktop
+        const maxSafe = (vw * 0.5) - (cardW * 0.54);
+        return Math.max(cardW * 0.58, Math.min(cardW * 0.88, maxSafe));
+      }
+
+      /* =========================================================================
+         5. MULTI-PHASE REALISTIC 3D SHUFFLE CHOREOGRAPHY
+      ========================================================================= */
+      async function performShuffle() {
+        if (isShuffling) return;
+        isShuffling = true;
+        shuffleCount++;
+        ensureAudioContext();
+
+        shuffleBtn.disabled = true;
+        shuffleBtnText.textContent = 'กำลังสับไพ่...';
+
+        const spreadX = getResponsiveSpread();
+
+        // Randomize physical cut point slightly around middle (9 to 13 cards)
+        const cutIndex = 10 + Math.floor(Math.random() * 3);
+        const leftPile = cards.slice(0, cutIndex);
+        const rightPile = cards.slice(cutIndex);
+
+        // PHASE 1: CUT & SPLIT INTO TWO PILES
+        setStatus('กำลังแบ่งไพ่ออกเป็นสองกอง...');
+        playCardFlickSound(0.85, 0.09);
+
+        const leftInit = leftPile.map(c => ({ x: c.x, y: c.y, z: c.z, rotZ: c.rotZ }));
+        const rightInit = rightPile.map(c => ({ x: c.x, y: c.y, z: c.z, rotZ: c.rotZ }));
+
+        await animateFrame(440, (t) => {
+          const e = Ease.inOutCubic(t);
+          const arcLift = Math.sin(t * Math.PI);
+
+          leftPile.forEach((c, idx) => {
+            c.x = leftInit[idx].x + (-spreadX - leftInit[idx].x) * e;
+            c.y = leftInit[idx].y + (6 - leftInit[idx].y) * e;
+            c.z = idx * 1.2 + arcLift * 14;
+            c.rotY = 9 * e;
+            c.rotZ = leftInit[idx].rotZ + (-5.5 - leftInit[idx].rotZ) * e;
+            c.sheenOpacity = arcLift * 0.35;
+            c.zIndex = idx + 1;
+            applyCardTransform(c);
+          });
+
+          rightPile.forEach((c, idx) => {
+            c.x = rightInit[idx].x + (spreadX - rightInit[idx].x) * e;
+            c.y = rightInit[idx].y + (-6 - rightInit[idx].y) * e;
+            c.z = idx * 1.2 + arcLift * 28;
+            c.rotY = -9 * e;
+            c.rotZ = rightInit[idx].rotZ + (5.5 - rightInit[idx].rotZ) * e;
+            c.sheenOpacity = arcLift * 0.45;
+            c.zIndex = 20 + idx;
+            applyCardTransform(c);
+          });
+        });
+
+        // PHASE 2: OVER & UNDER 3D INTERLEAVING WEAVE (Cards arc high over top & slip beneath)
+        if (shuffleMode === 'ritual' || shuffleMode === 'weave') {
+          setStatus('กำลังสอดไพ่สลับกัน...');
+          await runOverUnderWeave(leftPile, rightPile, spreadX);
+        }
+
+        // PHASE 3: TACTILE RIFFLE CASCADE (If Full Ritual or Riffle Cascade mode)
+        if (shuffleMode === 'ritual' || shuffleMode === 'riffle') {
+          if (shuffleMode === 'ritual') {
+            // Re-split interleaved deck quickly for a crisp second riffle pass
+            const mid = 11;
+            const pL = cards.slice(0, mid);
+            const pR = cards.slice(mid);
+            await animateFrame(320, (t) => {
+              const e = Ease.inOutCubic(t);
+              pL.forEach((c, idx) => {
+                c.x = -spreadX * 0.92 * e;
+                c.y = 4 * e;
+                c.z = idx * 1.2 + Math.sin(t * Math.PI) * 10;
+                c.rotY = 12 * e;
+                c.rotZ = -4 * e;
+                c.zIndex = idx + 1;
+                applyCardTransform(c);
+              });
+              pR.forEach((c, idx) => {
+                c.x = spreadX * 0.92 * e;
+                c.y = -4 * e;
+                c.z = idx * 1.2 + Math.sin(t * Math.PI) * 18;
+                c.rotY = -12 * e;
+                c.rotZ = 4 * e;
+                c.zIndex = 15 + idx;
+                applyCardTransform(c);
+              });
+            });
+            setStatus('กำลังสับไพ่ทั้ง 22 ใบ...');
+            await runRiffleCascade(pL, pR, spreadX * 0.92);
+          } else {
+            setStatus('กำลังสับไพ่ทั้ง 22 ใบ...');
+            await runRiffleCascade(leftPile, rightPile, spreadX);
+          }
+        }
+
+        // PHASE 4: SQUARE-UP & GOLDEN SETTLE
+        setStatus('กำลังจัดเรียงสำรับไพ่...');
+        playVelvetSettleSound();
+
+        const preSettle = cards.map(c => ({
+          x: c.x, y: c.y, z: c.z, rotX: c.rotX, rotY: c.rotY, rotZ: c.rotZ
+        }));
+
+        // Generate fresh organic micro-offsets for the newly shuffled deck
+        cards.forEach((c, idx) => {
+          c.restX = (Math.random() - 0.5) * 3.4;
+          c.restY = (Math.random() - 0.5) * 2.8;
+          c.restRotZ = (Math.random() - 0.5) * 2.5;
+          c.zIndex = idx + 1;
+        });
+
+        await animateFrame(460, (t) => {
+          const e = Ease.outBack(t);
+          const settleProgress = Math.min(1, t * 1.25);
+          cards.forEach((c, idx) => {
+            const targetZ = idx * 1.15;
+            c.x = preSettle[idx].x + (c.restX - preSettle[idx].x) * e;
+            c.y = preSettle[idx].y + (c.restY - preSettle[idx].y) * e;
+            c.z = preSettle[idx].z + (targetZ - preSettle[idx].z) * Ease.outQuint(settleProgress);
+            c.rotX = preSettle[idx].rotX * (1 - settleProgress);
+            c.rotY = preSettle[idx].rotY * (1 - settleProgress);
+            c.rotZ = preSettle[idx].rotZ + (c.restRotZ - preSettle[idx].rotZ) * e;
+            c.scale = 1 + Math.sin(t * Math.PI) * 0.015;
+            c.blur = 0;
+            c.sheenOpacity = Math.sin(t * Math.PI) * 0.25;
+            applyCardTransform(c);
+          });
+        });
+
+        // Trigger Golden Aura Pulse on the completed deck
+        deckAura.classList.remove('pulse');
+        void deckAura.offsetWidth; // trigger reflow
+        deckAura.classList.add('pulse');
+
+        setStatus(`สับไพ่ครั้งที่ ${shuffleCount} เสร็จแล้ว • แตะเพื่อสับไพ่อีกครั้ง`);
+        shuffleBtnText.textContent = 'สับไพ่อีกครั้ง';
+        shuffleBtn.disabled = false;
+        isShuffling = false;
+        window.parent.postMessage({ type: 'taro22-shuffle-complete' }, window.location.origin);
+      }
+
+      // Parent page invokes this directly (same-origin iframe), avoiding message timing/race issues.
+      window.startTaro22Shuffle = function(mode) {
+        if (isShuffling) return false;
+        shuffleMode = mode === 'riffle' ? 'riffle' : 'ritual';
+        modeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === shuffleMode));
+        performShuffle();
+        return true;
+      };
+
+      /**
+       * Over & Under 3D Interleaving Pass:
+       * Cards alternate from Left and Right piles; some arc gracefully OVER the center
+       * stack (high Z, dynamic blur, specular sheen) while others slide smoothly UNDERNEATH.
+       */
+      async function runOverUnderWeave(leftPile, rightPile, spreadX) {
+        const sequence = [];
+        let lIdx = leftPile.length - 1;
+        let rIdx = rightPile.length - 1;
+        let turnLeft = Math.random() > 0.5;
+
+        while (lIdx >= 0 || rIdx >= 0) {
+          if ((turnLeft && lIdx >= 0) || rIdx < 0) {
+            sequence.push({ card: leftPile[lIdx--], fromLeft: true });
+          } else {
+            sequence.push({ card: rightPile[rIdx--], fromLeft: false });
+          }
+          if (Math.random() > 0.22) turnLeft = !turnLeft;
+        }
+
+        const newOrder = [];
+        const totalDuration = 1050;
+        const cardFlightTime = 340;
+        const stagger = (totalDuration - cardFlightTime) / Math.max(1, sequence.length - 1);
+
+        // Pre-plan trajectories: ~58% arc high OVER the deck, ~42% slip UNDERNEATH
+        const flights = sequence.map((item, idx) => {
+          const goOver = idx % 3 !== 1; // Rich mix of over-top and under-bottom passes
+          if (goOver) {
+            newOrder.push(item.card); // Lands on top of forming center stack
+          } else {
+            newOrder.unshift(item.card); // Slips beneath forming center stack
+          }
+
+          return {
+            card: item.card,
+            fromLeft: item.fromLeft,
+            goOver,
+            startTime: idx * stagger,
+            startX: item.fromLeft ? -spreadX : spreadX,
+            startY: item.fromLeft ? 6 : -6,
+            startRotY: item.fromLeft ? 9 : -9,
+            startRotZ: item.fromLeft ? -5.5 : 5.5,
+            arcHeight: goOver ? (85 + Math.random() * 55) : (-22 - Math.random() * 14),
+            arcY: (Math.random() - 0.5) * 34,
+            spinZ: (item.fromLeft ? 1 : -1) * (10 + Math.random() * 12),
+            playedSound: false
+          };
+        });
+
+        await animateFrame(totalDuration + 40, (t) => {
+          const elapsed = t * (totalDuration + 40);
+
+          flights.forEach((f, idx) => {
+            const localT = Math.max(0, Math.min(1, (elapsed - f.startTime) / cardFlightTime));
+            if (localT <= 0) return;
+
+            if (!f.playedSound && localT > 0.12) {
+              f.playedSound = true;
+              playCardFlickSound(0.9 + (idx % 7) * 0.05, 0.065);
+            }
+
+            const ease = Ease.inOutCubic(localT);
+            const bell = Math.sin(localT * Math.PI); // Peaks mid-flight at 0.5
+
+            // Horizontal & vertical arc
+            f.card.x = f.startX * (1 - ease);
+            f.card.y = f.startY * (1 - ease) + f.arcY * bell;
+
+            // Z-depth: Over-cards soar high above; Under-cards dip below deck plane
+            const finalStackIndex = newOrder.indexOf(f.card);
+            const targetZ = Math.max(0, finalStackIndex) * 1.15;
+
+            if (f.goOver) {
+              f.card.z = targetZ + bell * f.arcHeight;
+              f.card.zIndex = localT < 0.88 ? 60 + idx : finalStackIndex + 1;
+              f.card.scale = 1 + bell * 0.085;
+            } else {
+              f.card.z = localT < 0.75 ? -14 * bell : targetZ * ((localT - 0.75) / 0.25);
+              f.card.zIndex = localT < 0.8 ? 1 : finalStackIndex + 1;
+              f.card.scale = 1 - bell * 0.035;
+            }
+
+            // 3D Tilt & Roll during flight
+            f.card.rotX = bell * (f.goOver ? -14 : 10);
+            f.card.rotY = f.startRotY * (1 - ease) + (f.fromLeft ? -16 : 16) * bell;
+            f.card.rotZ = f.startRotZ * (1 - ease) + f.spinZ * bell;
+
+            // Velocity-based directional motion blur & gold specular sheen
+            f.card.blur = bell * 2.1;
+            f.card.sheenOpacity = bell * 0.72;
+
+            applyCardTransform(f.card);
+          });
+        });
+
+        // Commit updated card stack order
+        cards.splice(0, cards.length, ...newOrder);
+      }
+
+      /**
+       * Tactile Riffle Cascade:
+       * Left and right halves thumb-bend upward and interlace rapidly card-by-card
+       * into the center with realistic spring flexure and gold shimmer.
+       */
+      async function runRiffleCascade(leftPile, rightPile, spreadX) {
+        const interleaved = [];
+        let l = 0;
+        let r = 0;
+        while (l < leftPile.length || r < rightPile.length) {
+          if (l < leftPile.length) interleaved.push({ card: leftPile[l++], isLeft: true });
+          if (r < rightPile.length) interleaved.push({ card: rightPile[r++], isLeft: false });
+        }
+
+        const totalDuration = 820;
+        const dropDuration = 260;
+        const stagger = (totalDuration - dropDuration) / Math.max(1, interleaved.length - 1);
+
+        const steps = interleaved.map((item, idx) => ({
+          card: item.card,
+          isLeft: item.isLeft,
+          startTime: idx * stagger,
+          startX: item.isLeft ? -spreadX : spreadX,
+          targetZ: idx * 1.15,
+          targetZIndex: idx + 1,
+          soundPlayed: false
+        }));
+
+        await animateFrame(totalDuration + 40, (t) => {
+          const elapsed = t * (totalDuration + 40);
+
+          steps.forEach((s, idx) => {
+            const rawLocal = (elapsed - s.startTime) / dropDuration;
+
+            // Before release: subtle thumb-riffle bend upward
+            if (rawLocal < 0) {
+              const anticipation = Math.max(0, 1 + rawLocal * 2.5);
+              s.card.rotY = (s.isLeft ? 1 : -1) * (12 + anticipation * 14);
+              s.card.rotX = anticipation * -6;
+              applyCardTransform(s.card);
+              return;
+            }
+
+            const localT = Math.min(1, rawLocal);
+            if (!s.soundPlayed && localT > 0.08) {
+              s.soundPlayed = true;
+              playCardFlickSound(1.05 + (idx / interleaved.length) * 0.35, 0.055);
+            }
+
+            const ease = Ease.outQuint(localT);
+            const bell = Math.sin(localT * Math.PI);
+
+            s.card.x = s.startX * (1 - ease);
+            s.card.y = bell * (s.isLeft ? -5 : 5);
+            s.card.z = s.targetZ + bell * 34;
+            s.card.rotY = (s.isLeft ? 1 : -1) * (24 * (1 - ease));
+            s.card.rotX = -10 * bell;
+            s.card.rotZ = (s.isLeft ? -4 : 4) * (1 - ease);
+            s.card.scale = 1 + bell * 0.04;
+            s.card.blur = bell * 1.5;
+            s.card.sheenOpacity = bell * 0.65;
+            s.card.zIndex = s.targetZIndex;
+
+            applyCardTransform(s.card);
+          });
+        });
+
+        cards.splice(0, cards.length, ...interleaved.map(item => item.card));
+      }
+
+      function setStatus(text) {
+        statusLabel.style.opacity = '0.25';
+        setTimeout(() => {
+          statusLabel.textContent = text;
+          statusLabel.style.opacity = '0.9';
+        }, 90);
+      }
+
+      /* =========================================================================
+         6. AMBIENT GOLDEN STARDUST PARTICLE SYSTEM ON VELVET TABLE
+      ========================================================================= */
+      function initStardustCanvas() {
+        const canvas = document.getElementById('stardustCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+
+        function resize() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const particleCount = Math.min(55, Math.floor((window.innerWidth * window.innerHeight) / 22000));
+        const particles = Array.from({ length: particleCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.9 + 0.5,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: -Math.random() * 0.28 - 0.06,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.025
+        }));
+
+        function renderParticles() {
+          ctx.clearRect(0, 0, width, height);
+
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.phase += p.speed;
+
+            if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+            if (p.x < -10) p.x = width + 10;
+            if (p.x > width + 10) p.x = -10;
+
+            const alpha = 0.18 + ((Math.sin(p.phase) + 1) * 0.5) * 0.52;
+            const speedBoost = isShuffling ? 1.45 : 1.0;
+
+            ctx.fillStyle = `rgba(255, 226, 130, ${Math.min(0.85, alpha * speedBoost)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Smooth 3D Table Perspective Parallax Loop
+          parallax.currX += (parallax.targetX - parallax.currX) * 0.08;
+          parallax.currY += (parallax.targetY - parallax.currY) * 0.08;
+          deckWorld.style.transform =
+            `rotateX(${(12 + parallax.currY).toFixed(2)}deg) rotateY(${parallax.currX.toFixed(2)}deg)`;
+
+          requestAnimationFrame(renderParticles);
+        }
+
+        requestAnimationFrame(renderParticles);
+      }
+
+      /* =========================================================================
+         7. INTERACTIVE CONTROLS & POINTER PARALLAX EVENTS
+      ========================================================================= */
+      shuffleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        performShuffle();
+      });
+
+      // Allow tapping directly on the 3D tarot deck to trigger shuffle
+      stageViewport.addEventListener('click', () => {
+        performShuffle();
+      });
+
+      // Shuffle Mode Selector Pills
+      modeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isShuffling) return;
+          modeButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          shuffleMode = btn.dataset.mode;
+          playCardFlickSound(1.3, 0.05);
+        });
+      });
+
+      // Subtle 3D Perspective Parallax on Mouse / Touch Move
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;  // -1 to 1
+        const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 to 1
+        parallax.targetX = nx * 8;
+        parallax.targetY = -ny * 7;
+      }, { passive: true });
+
+      window.addEventListener('pointerleave', () => {
+        parallax.targetX = 0;
+        parallax.targetY = 0;
+      });
+
+      // Parent room controls the approved two-hand flow.
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'taro22-start-shuffle') return;
+        if (isShuffling) return;
+        const mode = event.data.mode === 'riffle' ? 'riffle' : 'ritual';
+        shuffleMode = mode;
+        modeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+        window.parent.postMessage({ type: 'taro22-shuffle-started' }, window.location.origin);
+        performShuffle();
+      });
+
+      // Initialize Experience on Load
+      window.addEventListener('DOMContentLoaded', () => {
+        initDeck();
+        initStardustCanvas();
+        window.__taro22Ready = true;
+        window.parent.postMessage({ type: 'taro22-shuffle-ready' }, window.location.origin);
+      });
+    })();
+  </script>
+</body>
+</html>
