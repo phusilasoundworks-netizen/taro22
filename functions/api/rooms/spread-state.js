@@ -107,6 +107,7 @@ export async function onRequestPost({request,env}){
         if(!target)throw Error("ไม่พบไพ่เสริมใบนี้");
         const key=type+":"+pos+":"+index;
         const opened=Array.isArray(state.revealed_cards)?state.revealed_cards:[];
+        if(type==="main"){let next=1;while(next<=10&&opened.includes("main:"+next+":-1"))next++;if(pos!==next)throw Error("กรุณาเปิดไพ่ตามลำดับ ตำแหน่งถัดไปคือ "+next);}else throw Error("ตอนนี้เปิดไพ่หลักตามลำดับให้ครบ 10 ใบก่อน");
         if(opened.includes(key))throw Error("ไพ่ใบนี้เปิดไปแล้ว");
         state.revealed_cards=[...opened,key];state.phase="reading";state.target_position=null;state.explain_position=null;
       }else throw Error("คำสั่งแม่หมอไม่ถูกต้อง");
