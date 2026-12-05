@@ -1,4 +1,4 @@
-import { json, originAllowed, getAdminSession, db, randomHex, sha256, verifyTotp } from "./_lib.js";
+import { json, originAllowed, getAdminSession, db, randomHex, sha256, verifyTotp, decryptSecret } from "./_lib.js";
 
 export async function onRequestPost({ request, env }) {
   if (!originAllowed(request)) return json({ error: "คำขอไม่ถูกต้อง" }, 403);
@@ -7,10 +7,7 @@ export async function onRequestPost({ request, env }) {
     if (!admin || !admin.totp_enabled) return json({ error: "กรุณาเข้าสู่ระบบใหม่" }, 401);
     const body = await request.json();
     const step = await verifyTotp(
-      await (async () => {
-        const { decryptSecret } = await import("./_lib.js");
-        return decryptSecret(admin.totp_secret_ciphertext, env);
-      })(),
+      await decryptSecret(admin.totp_secret_ciphertext, env),
       body.code,
       admin.last_totp_step
     );
