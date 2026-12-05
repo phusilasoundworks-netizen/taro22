@@ -37,8 +37,8 @@ function publicState(state,role){
     ...state,
     main_cards:(state.main_cards||[]).map(card=>({
       position:card.position,
-      card_id:role==="mother"||opened.has("main:"+card.position+":-1")?card.card_id:null,
-      extras:(card.extras||[]).map((extra,index)=>({card_id:role==="mother"||opened.has("extra:"+card.position+":"+index)?extra.card_id:null}))
+      card_id:role==="mother"||opened.has("main:"+card.position+":-1")||Number(state.explain_position)===Number(card.position)?card.card_id:null,
+      extras:(card.extras||[]).map((extra,index)=>({card_id:role==="mother"||opened.has("extra:"+card.position+":"+index)||Number(state.explain_position)===Number(card.position)?extra.card_id:null}))
     })),
     reserve_cards:(state.reserve_cards||[]).map((_,index)=>index)
   };
