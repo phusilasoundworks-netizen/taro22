@@ -99,8 +99,8 @@ export async function onRequestPost({request,env}){
         const completedAt=new Date().toISOString();
         const record={
           room_id:room.id,room_code:room.room_code,reference_code:"T22-"+room.room_code+"-"+completedAt.slice(0,10).replace(/-/g,"")+"-"+room.id.slice(-6).toUpperCase(),mother_id:room.mother_id,
-          mother_name:motherProfile?.display_name||null,mother_phone_e164:motherProfile?.phone_e164||null,
-          customer_name:customer?.display_name||null,customer_phone_e164:customer?.phone_e164||null,
+          mother_name:motherProfile?.display_name||null,
+          customer_name:customer?.display_name||null,
           main_cards:state.main_cards,reserve_cards_remaining:state.reserve_cards,
           revealed_cards:state.revealed_cards||[],reading_snapshot:state,
           completed_at:completedAt,status:"completed"
