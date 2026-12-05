@@ -44,7 +44,7 @@ export async function onRequestPost({request,env}) {
     const b=await request.json();
     if(b.action==="save_category") {
       const name=textValue(b.name,100),slug=textValue(b.slug,141).toLowerCase();
-      if(!name||!slugOk.test(slug)) return json({error:"ชื่อหรือ URL หมวดหมู่ไม่ถูกต้อง"},400);
+      if(!name||!/^[a-z0-9][a-z0-9-]{0,100}$/.test(slug)) return json({error:"ชื่อหรือ URL หมวดหมู่ไม่ถูกต้อง"},400);
       const payload={name,slug,description:textValue(b.description,500)||null,sort_order:Math.max(0,Math.min(10000,Number(b.sort_order)||0)),updated_at:new Date().toISOString()};
       const rows=b.id?await db(env,"blog_categories?id=eq."+encodeURIComponent(b.id),{method:"PATCH",body:JSON.stringify(payload)}):await db(env,"blog_categories",{method:"POST",body:JSON.stringify(payload)});
       if(!rows?.[0]) throw new Error("category save returned no row");
