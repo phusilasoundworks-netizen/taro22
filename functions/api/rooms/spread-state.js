@@ -10,7 +10,17 @@ async function roomByCode(c,code){
 }
 async function loadState(c,room){
   let rows=await sb(c.url,c.service,"/rest/v1/room_spreads?select=*&room_id=eq."+encodeURIComponent(room.id)+"&limit=1",{method:"GET",bearer:c.serviceJwt});
-  if(rows?.[0])return rows[0];
+  if(rows?.[0]){
+    const current=rows[0];
+    // The ten selected main cards are already laid out. Start the main-card reading
+    // immediately; "placing" is reserved only for a deliberate follow-up draw.
+    if(current.phase==="placing" && !current.return_to_reading){
+      const updated=await sb(c.url,c.service,"/rest/v1/room_spreads?room_id=eq."+encodeURIComponent(room.id),{method:"PATCH",bearer:c.serviceJwt,headers:{Prefer:"return=minimal"},body:JSON.stringify({phase:"reading",target_position:null,updated_at:new Date().toISOString()})});
+      current.phase="reading";
+      current.target_position=null;
+    }
+    return current;
+  }
   const selected=await sb(c.url,c.service,"/rest/v1/room_selections?select=card_id,selection_order&room_id=eq."+encodeURIComponent(room.id)+"&order=selection_order.asc",{method:"GET",bearer:c.serviceJwt});
   if(!selected||selected.length!==10)throw Error("ยังไม่มีไพ่หลักครบ 10 ใบจากการเลือกของลูกค้า");
   const ids=selected.map(x=>Number(x.card_id));
