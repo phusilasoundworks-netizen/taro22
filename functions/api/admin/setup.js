@@ -1,4 +1,4 @@
-import { json, originAllowed, db, getAdmin, randomHex, passwordHash } from "./_lib.js";
+import { json, originAllowed, db, getAdmin, randomHex, passwordHash, setChallenge } from "./_lib.js";
 export async function onRequestPost({ request, env }) {
   if (!originAllowed(request)) return json({ error: "คำขอไม่ถูกต้อง" }, 403);
   try {
@@ -13,6 +13,9 @@ export async function onRequestPost({ request, env }) {
     const salt = randomHex(16);
     const hash = await passwordHash(password, salt);
     const rows = await db(env, "platform_admin_auth", { method: "POST", body: JSON.stringify({ id: true, username, password_salt: salt, password_hash: hash, totp_enabled: false }) });
-    return json({ ok: true, next: "/admin/enroll.html", message: "สร้างบัญชีเจ้าของแล้ว กรุณาตั้งค่า Authenticator" }, 201);
+    const created = rows?.[0];
+    if (!created) return json({ error: "สร้างบัญชีไม่สำเร็จ" }, 500);
+    const challenge = await setChallenge({ stage: "setup", ver: Number(created.session_version) }, env);
+    return json({ ok: true, next: "/admin/enroll.html", message: "สร้างบัญชีเจ้าของแล้ว กรุณาตั้งค่า Authenticator" }, 201, { "Set-Cookie": challenge });
   } catch (e) { return json({ error: "ตั้งค่าบัญชีไม่สำเร็จ" }, 500); }
 }
