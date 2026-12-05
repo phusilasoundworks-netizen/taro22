@@ -42,9 +42,10 @@ export async function onRequest({ request, env, next }) {
     const page = rows?.[0];
     if (!page) return response;
 
-    const faqRows = slug === "guide"
-      ? await db(env, "public_faqs?is_published=eq.true&select=question,answer_json&order=sort_order.asc")
-      : [];
+    const [faqRows, navRows] = await Promise.all([
+      slug === "guide" ? db(env, "public_faqs?is_published=eq.true&select=question,answer_json&order=sort_order.asc") : Promise.resolve([]),
+      db(env, "public_navigation?is_visible=eq.true&select=label,href&order=sort_order.asc")
+    ]);
     let html = await response.text();
     const title = escapeHtml(page.seo_title || page.title || "TARO22");
     const description = escapeHtml(page.seo_description || page.description || "");
