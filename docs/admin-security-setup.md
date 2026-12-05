@@ -64,7 +64,7 @@ The Bootstrap Token is only used for first-time setup. Once the owner row exists
 
 ## If the phone is lost
 
-- If Recovery Codes are available: sign in with username/password, then use one unused Recovery Code instead of the Authenticator code. Enroll the new phone again through the account recovery procedure planned for the admin UI.
+- If Recovery Codes are available: sign in with username/password, then use one unused Recovery Code instead of the Authenticator code. The system consumes that code, invalidates the remaining codes and old sessions, disables the lost Authenticator, and forces enrollment of the new phone. Save the newly issued ten Recovery Codes.
 - If both phone and recovery codes are lost: open `/admin/recovery.html`, enter the Emergency Recovery Key, and set a new username/password. This disables the old TOTP secret, deletes all recovery codes and invalidates prior sessions. Then enroll a new Authenticator and save the newly issued recovery codes.
 
 The Emergency Recovery Key is effectively a master key. Anyone who obtains it can reset the platform-owner account. Store it separately from the phone and Recovery Codes.
