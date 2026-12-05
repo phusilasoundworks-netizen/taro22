@@ -1,4 +1,4 @@
-import { db } from "./api/admin/_lib.js";
+import { db, getAdminSession, getChallenge } from "./api/admin/_lib.js";
 
 const pageSlugs = new Map([
   ["/about.html", "about"], ["/services.html", "services"], ["/guide.html", "guide"],
@@ -24,6 +24,22 @@ function renderContent(blocks) {
 }
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
+  if (request.method === "GET" && (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))) {
+    const isLogin = url.pathname === "/admin" || url.pathname === "/admin/" || url.pathname === "/admin/index.html";
+    const isSetup = url.pathname === "/admin/setup.html";
+    const isEnroll = url.pathname === "/admin/enroll.html";
+    let session = null;
+    try { session = await getAdminSession(request, env); } catch {}
+    if (isLogin && session) return Response.redirect(new URL("/admin/dashboard.html", url.origin), 302);
+    if (isLogin || isSetup) return next();
+    if (isEnroll) {
+      let challenge = null;
+      try { challenge = await getChallenge(request, env); } catch {}
+      if (challenge?.stage === "setup") return next();
+      return Response.redirect(new URL("/admin/", url.origin), 302);
+    }
+    if (!session) return Response.redirect(new URL("/admin/", url.origin), 302);
+  }
   if (request.method === "GET" && (url.pathname === "/blog.html" || /^\/blog\/[a-z0-9][a-z0-9-]{0,140}\/?$/.test(url.pathname))) {
     const articleMatch = url.pathname.match(/^\/blog\/([a-z0-9][a-z0-9-]{0,140})\/?$/);
     const assetRequest = articleMatch ? new Request(new URL("/blog.html", url.origin), { method: "GET", headers: request.headers }) : request;
