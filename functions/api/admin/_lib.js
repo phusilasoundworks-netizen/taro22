@@ -87,7 +87,12 @@ export async function db(env, path, options = {}) {
   const body = await response.text();
   let data = null;
   try { data = body ? JSON.parse(body) : null; } catch { data = body; }
-  if (!response.ok) throw new Error("Admin database request failed (" + response.status + ")");
+  if (!response.ok) {
+    const detail = data && typeof data === "object"
+      ? [data.code, data.message, data.details, data.hint].filter(Boolean).join(" | ")
+      : String(data || "");
+    throw new Error("Supabase REST " + response.status + (detail ? ": " + detail : ""));
+  }
   return data;
 }
 export async function getAdmin(env) {
