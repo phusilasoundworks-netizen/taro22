@@ -4,7 +4,7 @@ export async function onRequestGet({request,env}){
   const a=await sessionFor(request,env);if(a.error)return a.error;
   try{
     const user=await currentUser(a.c,a.s),url=new URL(request.url),limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit")||30)));
-    const rows=await sb(a.c.url,a.c.service,"/rest/v1/tarot_readings?select=id,room_code,reference_code,mother_name,mother_phone_e164,customer_name,customer_phone_e164,main_cards,reserve_cards_remaining,revealed_cards,reading_snapshot,completed_at,status&mother_id=eq."+encodeURIComponent(user.id)+"&order=completed_at.desc&limit="+limit,{method:"GET",bearer:a.c.serviceJwt});
+    const rows=await sb(a.c.url,a.c.service,"/rest/v1/tarot_readings?select=id,room_code,reference_code,mother_name,customer_name,main_cards,reserve_cards_remaining,revealed_cards,reading_snapshot,completed_at,status&mother_id=eq."+encodeURIComponent(user.id)+"&order=completed_at.desc&limit="+limit,{method:"GET",bearer:a.c.serviceJwt});
     return json({readings:rows||[]},200,a.set?{"Set-Cookie":a.set}:{});
   }catch(e){return json({error:e.message||"โหลดประวัติการทำนายไม่สำเร็จ"},400)}
 }
