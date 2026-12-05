@@ -1,4 +1,4 @@
-import { json, originAllowed, getAdmin, getChallenge, setAdminSession, clearFailures, failAttempt, isLocked, decryptSecret, verifyTotp, db, sha256, clearCookie } from "./_lib.js";
+import { json, originAllowed, getAdmin, getChallenge, setAdminSession, clearFailures, failAttempt, isLocked, decryptSecret, verifyTotp, db, sha256 } from "./_lib.js";
 export async function onRequestPost({ request, env }) {
   if (!originAllowed(request)) return json({ error: "คำขอไม่ถูกต้อง" }, 403);
   try {
@@ -12,8 +12,8 @@ export async function onRequestPost({ request, env }) {
       const hash = await sha256(String(body.recoveryCode).trim().toUpperCase());
       const rows = await db(env, "platform_admin_recovery_codes?code_hash=eq." + hash + "&used_at=is.null&select=id");
       if (rows?.length) {
-        await db(env, "platform_admin_recovery_codes?id=eq." + rows[0].id + "&used_at=is.null", { method: "PATCH", body: JSON.stringify({ used_at: new Date().toISOString() }) });
-        step = Number(admin.last_totp_step || 0) + 1;
+        const consumed = await db(env, "platform_admin_recovery_codes?id=eq." + rows[0].id + "&used_at=is.null", { method: "PATCH", body: JSON.stringify({ used_at: new Date().toISOString() }) });
+        if (consumed?.length) step = Number(admin.last_totp_step || 0) + 1;
       }
     } else {
       const secret = await decryptSecret(admin.totp_secret_ciphertext, env);
@@ -29,6 +29,6 @@ export async function onRequestPost({ request, env }) {
     } else {
       await clearFailures(env);
     }
-    return json({ ok: true }, 200, { "Set-Cookie": await setAdminSession(admin, env) + ", " + clearCookie("taro22_admin_challenge") });
+    return json({ ok: true }, 200, { "Set-Cookie": await setAdminSession(admin, env) });
   } catch (e) { return json({ error: "ยืนยันตัวตนไม่สำเร็จ" }, 500); }
 }
