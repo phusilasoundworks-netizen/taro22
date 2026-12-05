@@ -1,6 +1,7 @@
 import {json,sessionFor,currentUser,sb,originAllowed} from "../_lib/auth.js";
 export async function onRequestGet({request,env}){
-  if(!originAllowed(request))return json({error:"คำขอไม่ถูกต้อง"},403);
+  const origin=request.headers.get("Origin");
+  if(origin&&origin!==new URL(request.url).origin)return json({error:"คำขอไม่ถูกต้อง"},403);
   const a=await sessionFor(request,env);if(a.error)return a.error;
   try{
     const user=await currentUser(a.c,a.s),url=new URL(request.url),limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit")||30)));
