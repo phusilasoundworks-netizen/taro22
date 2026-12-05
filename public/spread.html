@@ -28,7 +28,32 @@
 @media(prefers-reduced-motion:reduce){.card-detail-shade.show,.card-detail-image-wrap,.card-detail-image-wrap:before,.card-detail-stars i{animation:none!important}}
 .explain-modal{position:relative;padding-top:48px}.explain-close{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid #ffe7a0;background:linear-gradient(145deg,#f4d477,#a8751d);color:#241606;font-size:23px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 3px 14px #0008,0 0 12px #f6d77c55}
 @media(max-width:600px){.app{padding:12px 7px 22px}.board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:16px 1px;padding:8px 0 18px}.slot{padding:6px 0}.main-card{width:min(100%,136px)}.card-face{border-radius:9px}.slot-title{font-size:9px}.slot-hint{font-size:8px}.extras{gap:3px;margin-top:7px}.extra{width:clamp(20px,5vw,28px)}.num{width:21px;height:21px;font-size:10px}}
-</style></head><body><main class="app" id="app" data-role="guest"><header class="head"><div class="brand">TARO22 · PRIVATE READING ROOM</div><h1>ช่วงเวลาเปิดไพ่ของเรา</h1></header><div class="status" id="status">กำลังเชื่อมต่อห้องดูไพ่…</div><section class="board" id="board"></section><section class="tray" id="tray"><div class="tray-head"><span id="trayLabel">เหลือไพ่สำรองอีก</span> <strong id="remaining">12</strong> <span>ใบ</span></div><div class="tray-cards" id="trayCards"></div><p class="note" id="trayNote"></p></section><p class="reveal-help mother-only" id="motherHelp">แตะไพ่เพื่อชี้ตำแหน่ง · เมื่อครบไพ่เสริม แตะไพ่เพื่อเปิดทีละใบ</p><div class="mother-only" style="text-align:center;margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="action-btn primary" id="startReadingBtn" style="display:none">เริ่มเปิดไพ่</button><button class="action-btn primary" id="finishReadingBtn" style="display:none">จบการทำนายและบันทึกผล</button></div><p class="note mother-only" id="historyLink" style="display:none"><a href="/reading-history.html" style="color:#ffe5a0">เปิดประวัติการทำนาย</a></p><p class="note" id="connection"></p></main>
+
+/* Readability polish: card reveal, choice actions, and explanation */
+.card-detail-position{font-size:15px!important;line-height:1.6;font-weight:500;margin-top:15px}
+.card-detail-meaning{font-size:16px!important;line-height:1.95;padding:17px 18px}
+.modal-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:min(100%,430px);margin:18px auto 2px}
+.modal-actions .action-btn{width:100%;min-height:54px;padding:14px 18px;font-size:18px;font-weight:600;letter-spacing:.01em;border-radius:13px}
+.modal-actions .action-btn.primary{font-size:18px}
+.modal-actions .cancel-choice{background:linear-gradient(145deg,#343b3b,#1b2423);border-color:#89918a;color:#e6e8e2}
+.explain-modal h2{font-size:22px}
+.explain-modal>p{font-size:15px;line-height:1.7}
+.explain-card{font-size:14px}
+.explain-card span{font-size:14px;font-weight:500}
+@media(max-width:480px){
+ .card-detail-position{font-size:15px!important}
+ .card-detail-meaning{font-size:16px!important;line-height:1.9}
+ .modal{padding:20px 16px}
+ .modal h2{font-size:22px}
+ .modal>p{font-size:15px;line-height:1.7}
+ .modal-actions{gap:11px;margin-top:18px}
+ .modal-actions .action-btn{min-height:58px;font-size:18px;padding:15px 16px}
+ .explain-modal{padding:48px 14px 18px}
+ .explain-modal h2{font-size:21px}
+ .explain-modal>p{font-size:15px;line-height:1.75}
+ .explain-card{width:calc(33.33% - 7px);min-width:88px;font-size:14px}
+ .explain-card span{font-size:14px}
+}</style></head><body><main class="app" id="app" data-role="guest"><header class="head"><div class="brand">TARO22 · PRIVATE READING ROOM</div><h1>ช่วงเวลาเปิดไพ่ของเรา</h1></header><div class="status" id="status">กำลังเชื่อมต่อห้องดูไพ่…</div><section class="board" id="board"></section><section class="tray" id="tray"><div class="tray-head"><span id="trayLabel">เหลือไพ่สำรองอีก</span> <strong id="remaining">12</strong> <span>ใบ</span></div><div class="tray-cards" id="trayCards"></div><p class="note" id="trayNote"></p></section><p class="reveal-help mother-only" id="motherHelp">แตะไพ่เพื่อชี้ตำแหน่ง · เมื่อครบไพ่เสริม แตะไพ่เพื่อเปิดทีละใบ</p><div class="mother-only" style="text-align:center;margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="action-btn primary" id="startReadingBtn" style="display:none">เริ่มเปิดไพ่</button><button class="action-btn primary" id="finishReadingBtn" style="display:none">จบการทำนายและบันทึกผล</button></div><p class="note mother-only" id="historyLink" style="display:none"><a href="/reading-history.html" style="color:#ffe5a0">เปิดประวัติการทำนาย</a></p><p class="note" id="connection"></p></main>
 <div class="card-detail-shade" id="cardDetailModal" role="dialog" aria-modal="true" aria-label="รายละเอียดไพ่ TARO22">
   <button class="card-detail-close" id="cardDetailClose" type="button" aria-label="ปิดหน้าต่าง">×</button>
   <section class="card-detail-panel">
@@ -43,7 +68,7 @@
   </section>
 </div>
 <div class="modal-shade" id="reservePickModal"><section class="modal reserve-pick-modal"><h2>เลือกไพ่สำรอง</h2><p id="reservePickPrompt">แม่หมอเลือกตำแหน่งให้คุณแล้ว · เลือกไพ่ 1 ใบ</p><div class="reserve-pick-grid" id="reservePickGrid"></div><p class="reserve-pick-count" id="reservePickCount"></p></section></div>
-<div class="modal-shade" id="choiceModal"><section class="modal"><h2>ตำแหน่งที่ <span id="choicePosition"></span></h2><p>แม่หมอต้องการทำอะไรกับไพ่ชุดนี้?</p><div class="modal-actions"><button class="action-btn primary" id="addExtraBtn">✦ จับไพ่เพิ่ม</button><button class="action-btn" id="explainBtn">อธิบายเพิ่มเติม</button><button class="action-btn" id="cancelChoiceBtn">ยกเลิก</button></div></section></div>
+<div class="modal-shade" id="choiceModal"><section class="modal"><h2>ตำแหน่งที่ <span id="choicePosition"></span></h2><p>แม่หมอต้องการทำอะไรกับไพ่ชุดนี้?</p><div class="modal-actions"><button class="action-btn primary" id="addExtraBtn">✦ จับไพ่เพิ่ม</button><button class="action-btn" id="explainBtn">อธิบายเพิ่มเติม</button><button class="action-btn cancel-choice" id="cancelChoiceBtn">✕ ยกเลิก</button></div></section></div>
 <div class="modal-shade" id="explainModal"><section class="modal explain-modal"><button class="explain-close" id="closeExplainBtn" type="button" aria-label="ปิดหน้าต่าง">×</button><h2>ไพ่ชุดตำแหน่งที่ <span id="explainPosition"></span></h2><p>เรียงตามลำดับ ไพ่หลัก ไพ่เติมใบที่ 1 ไพ่เติมใบที่ 2 และใบถัดไป</p><p style="font-size:10px">TARO22 · สำรับไพ่เฉพาะของเรา</p><div class="explain-row" id="explainCards"></div></section></div>
 <script>
 (()=>{'use strict';
